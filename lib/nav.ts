@@ -11,6 +11,7 @@ export type Section =
   | 'enlaces'
   | 'personas'
   | 'notas'
+  | 'candidaturas'
   | 'proyectos'
   | 'sin-clasificar'
   | 'bandeja'
@@ -34,6 +35,7 @@ const SECTIONS: Section[] = [
   'enlaces',
   'personas',
   'notas',
+  'candidaturas',
   'proyectos',
   'sin-clasificar',
   'bandeja',

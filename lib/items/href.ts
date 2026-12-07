@@ -7,6 +7,7 @@ const ITEM_HREF: Record<Exclude<ItemType, 'tarea' | 'regalo'>, string> = {
   libro: '/libros',
   enlace: '/enlaces',
   nota: '/notas',
+  candidatura: '/candidaturas',
 };
 
 export function itemHref(item: Pick<Item, 'type' | 'area' | 'personId'>): string {

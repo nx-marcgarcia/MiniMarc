@@ -2,6 +2,7 @@
  * Client-side reading of the add/edit sheets. Pure, so the rules are tested without a DOM.
  * Validation errors come back as results: the sheet shows them and keeps the typed text.
  */
+import { withAppliedOn } from '@/lib/candidaturas';
 import { RELATIONS, type Area, type Item, type ItemType, type Person, type Relation } from '@/lib/db/types';
 import { isValidStatus, ITEM_TYPES } from '@/lib/items/itemTypes';
 import { isReadingState } from '@/lib/libros';
@@ -113,6 +114,15 @@ const DATA_FIELDS: Partial<Record<ItemType, FieldSpec[]>> = {
     { key: 'potential', kind: 'int', error: 'El potencial va de 1 a 5.' },
     { key: 'nextStep', kind: 'text' },
   ],
+  candidatura: [
+    { key: 'company', kind: 'text' },
+    { key: 'role', kind: 'text' },
+    { key: 'appliedOn', kind: 'text', error: 'La fecha de envío no es válida.' },
+    { key: 'followUpOn', kind: 'text', error: 'La fecha de seguimiento no es válida.' },
+    { key: 'cv', kind: 'text' },
+    { key: 'contact', kind: 'text' },
+    { key: 'salary', kind: 'text' },
+  ],
 };
 
 /**
@@ -193,6 +203,13 @@ export function editPatchFromForm(
     } else if (hasWaitingData(data)) {
       patch.data = withoutWaiting(data);
     }
+  }
+  // Candidatura: entering «Enviada» without a date notes today.
+  if (opts.item && opts.item.type === 'candidatura' && opts.type === 'candidatura') {
+    const status = patch.status ?? opts.item.status;
+    const data = patch.data ?? opts.item.data;
+    const next = withAppliedOn(data, status, madridToday());
+    if (next !== data) patch.data = next;
   }
   // The "Proyecto" select is only there once 0014 is applied: without it, the project is not touched.
   if (fd.has('projectId')) {

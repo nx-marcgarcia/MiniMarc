@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Glass, LinkPending, TabBar, type TabBarItem } from '@/components/ui';
 import {
   BagIcon,
+  BriefcaseIcon,
   BookIcon,
   CaptureIcon,
   FolderIcon,
@@ -56,6 +57,7 @@ const SIDEBAR: { header?: string; links: SidebarLink[] }[] = [
     links: [
       { key: 'compras', label: 'Compras', href: '/compras', icon: <BagIcon /> },
       { key: 'personas', also: ['regalos'], label: 'Personas y regalos', href: '/personas', icon: <GiftIcon /> },
+      { key: 'candidaturas', label: 'Candidaturas', href: '/candidaturas', icon: <BriefcaseIcon /> },
     ],
   },
   {

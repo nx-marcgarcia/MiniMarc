@@ -55,7 +55,7 @@ describe('processKey: los atajos del modo procesar', () => {
     expect(k('Escape')).toEqual({ kind: 'exit' });
   });
 
-  it('los números 1 a 7 eligen el tipo, en el orden del registro', () => {
+  it('los números 1 a 8 eligen el tipo, en el orden del registro', () => {
     expect(k('1')).toEqual({ kind: 'type', type: 'tarea' });
     expect(k('2')).toEqual({ kind: 'type', type: 'idea' });
     expect(k('3')).toEqual({ kind: 'type', type: 'compra' });
@@ -63,7 +63,8 @@ describe('processKey: los atajos del modo procesar', () => {
     expect(k('5')).toEqual({ kind: 'type', type: 'libro' });
     expect(k('6')).toEqual({ kind: 'type', type: 'enlace' });
     expect(k('7')).toEqual({ kind: 'type', type: 'nota' });
-    expect(k('8')).toBeNull();
+    expect(k('8')).toEqual({ kind: 'type', type: 'candidatura' });
+    expect(k('9')).toBeNull();
     expect(k('0')).toBeNull();
   });
 

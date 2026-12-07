@@ -1,5 +1,6 @@
 'use client';
 
+import { appliedOn, candidaturaSubtitle, followUpDate } from '@/lib/candidaturas';
 import { AddButton } from '@/components/app/AddButton';
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 import { addItem, deleteItem, moveItem, retrySync, toggleDone, undoDelete } from '@/app/actions/items';
@@ -249,6 +250,13 @@ export function ItemsScreen({
       if (typeof item.data.variant === 'string') parts.push(item.data.variant);
       if (item.data.urgency === 'alta') parts.push('Urgente');
       if (showStore && item.storeId && storeNames[item.storeId]) parts.push(storeNames[item.storeId]);
+    }
+    if (item.type === 'candidatura') {
+      parts.push(...candidaturaSubtitle(item));
+      const sent = appliedOn(item);
+      if (sent) parts.push(`enviada ${formatDay(sent, today).toLocaleLowerCase('es')}`);
+      const chase = followUpDate(item);
+      if (chase) parts.push(chase <= today ? 'Toca seguimiento' : `seguimiento ${formatDay(chase, today).toLocaleLowerCase('es')}`);
     }
     if (!parts.length && item.notes) parts.push(item.notes);
     return { subtitle: parts.join(' · ') || undefined, detail };

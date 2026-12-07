@@ -14,8 +14,8 @@ import {
 } from '@/lib/items/itemTypes';
 
 describe('registro de tipos', () => {
-  it('incluye los cinco tipos actuales y enlace y nota', () => {
-    expect([...ITEM_TYPE_IDS].sort()).toEqual(['compra', 'enlace', 'idea', 'libro', 'nota', 'regalo', 'tarea']);
+  it('incluye los tipos de siempre, enlace, nota y candidatura', () => {
+    expect([...ITEM_TYPE_IDS].sort()).toEqual(['candidatura', 'compra', 'enlace', 'idea', 'libro', 'nota', 'regalo', 'tarea']);
   });
 
   it.each(ITEM_TYPE_IDS)('%s tiene nombre, icono, estados coherentes y vista por defecto', (id) => {

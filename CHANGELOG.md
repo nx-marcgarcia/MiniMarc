@@ -2,6 +2,17 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2, bloque 6 (empieza): Candidaturas, y la app se llama «Mi cerebro»
+
+Sin migraciones.
+
+- **Mi cerebro:** el nombre de la app (pestaña del navegador, icono del iPhone, barra lateral, login y extensión 1.2.0). La página de privacidad y los eventos de Calendar siguen diciendo «Agente Personal», el nombre registrado en Google. El icono ya instalado en el iPhone conserva su nombre hasta que lo vuelvas a añadir a la pantalla de inicio.
+- **Un solo elemento activo** en la barra lateral: Capturar pasa a ser un botón (antes tenía el mismo color y negrita que la sección activa) y el fondo al pasar el ratón es más suave y nunca se pone sobre la activa. Pregúntale a mi cerebro y Candidaturas están en la barra lateral.
+- **«+ Añadir» con texto** en lugar del «+» suelto, en todas las pantallas.
+- **Candidaturas** (`/candidaturas`, en «Por conseguir», en la Biblioteca y en ⌘K): empresa, puesto, enviada el, seguimiento, CV enviado, contacto y salario. Estados: Por enviar, Enviada, En entrevistas, Oferta, Aceptada y Descartada (las dos últimas van al Archivo). Al pasarla a «Enviada» se apunta el día. Sin fecha de seguimiento, la recuerda a los 10 días de enviarla.
+  - Aviso **Candidatura** el día del seguimiento («Enviada hace 17 días a Acme. ¿Escribes o llamas?»). **Hecho** significa «seguimiento hecho»: no la cierra, la vuelve a recordar en 10 días.
+  - En la Bandeja, la tecla 8 la clasifica como candidatura. La IA de la captura aún no propone este tipo: se crea con «+ Añadir» o con «Mover a» en la hoja de cualquier elemento.
+
 ## v2, bloque 5 (parte con IA): tu cerebro entiende y responde
 
 **Migración `0017_cerebro_ia.sql`**, después de la 0016 (la aplicas tú en el SQL Editor; activa la extensión `vector` de Supabase). Sin ella nada de esto aparece y todo funciona como antes. **Nada de Trabajo va a la IA**: ni elementos con área Trabajo ni los de un proyecto de Trabajo se indexan, se mandan como contexto ni se leen sus fotos. Diseño: `docs/superpowers/specs/2026-12-07-cerebro-con-ia-design.md`.

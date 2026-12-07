@@ -4,7 +4,7 @@
  *
  * Kinds, most urgent first: tareas atrasadas o de hoy, cumpleaños y fechas sin regalo comprado,
  * garantías que caducan, compras urgentes que llevan semanas, y después lo olvidado (ideas sin tocar,
- * enlaces sin ver, libros por leer). Candidaturas llegarán con su tipo (fase 9).
+ * enlaces sin ver, libros por leer). Una candidatura sale el día de hacerle seguimiento.
  *
  * Never: lo de Trabajo (tareas y personas: nada de Trabajo sale hacia Telegram), lo archivado, lo
  * pendiente de revisión, lo ya hecho, lo pospuesto hasta una fecha futura, ni lo avisado en los
@@ -17,6 +17,7 @@ import { itemHref } from '@/lib/items/href';
 import { isOpen } from '@/lib/items/itemTypes';
 import { countdown } from '@/lib/people/format';
 import { occasionsWithGifts } from '@/lib/regalos';
+import { appliedOn, companyOf, followUpDate } from '@/lib/candidaturas';
 import { deadlineOf, followUpOn, isWaiting, waitingFor, waitingSince } from '@/lib/tareas';
 import { madridDateTime } from '@/lib/time';
 
@@ -33,6 +34,8 @@ export type CandidateKind =
   | 'tarea_aplazada'
   /** A task in espera whose day to look at it again has come. */
   | 'seguimiento'
+  /** An application waiting for an answer whose follow-up day has come (lib/candidaturas.ts). */
+  | 'candidatura'
   /** A task with an exact time (or a reminder Marc set): goes out at that time, window or not (timed.ts). */
   | 'con_hora';
 
@@ -69,6 +72,7 @@ const RANK: Record<CandidateKind, number> = {
   atrasada: 1,
   vence_hoy: 2,
   seguimiento: 2,
+  candidatura: 3,
   regalo_sin_comprar: 3,
   garantia: 4,
   compra_urgente: 5,
@@ -114,6 +118,18 @@ export function findCandidates(input: CandidateInput): Candidate[] {
     const subject = `item:${item.id}`;
     const data = item.data;
 
+    if (item.type === 'candidatura') {
+      // Only on its follow-up day: an application is not "forgotten" while it waits for an answer.
+      const on = followUpDate(item);
+      if (on && on <= today) {
+        const sent = appliedOn(item);
+        const company = companyOf(item);
+        const days = sent ? daysBetween(sent, today) : null;
+        const detail = `${days !== null ? `Enviada hace ${plural(days, 'día', 'días')}` : 'Toca seguimiento'}${company ? ` a ${company}` : ''}. ¿Escribes o llamas?`;
+        add('candidatura', subject, item.id, item.title, detail, `${on}T00:00:00.000Z`, itemHref(item), item.snoozeCount);
+      }
+      continue;
+    }
     if (isWaiting(item)) {
       // Waiting: no "overdue" nagging; it asks once, on the day to look at it again.
       const on = followUpOn(item);

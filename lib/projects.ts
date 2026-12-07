@@ -31,10 +31,11 @@ const PLURALS: Record<ItemType, [string, string]> = {
   nota: ['nota', 'notas'],
   libro: ['libro', 'libros'],
   regalo: ['regalo', 'regalos'],
+  candidatura: ['candidatura', 'candidaturas'],
 };
 
 /** Order of the sections in a project's page and of its counts: what to do first. */
-export const PROJECT_TYPE_ORDER: readonly ItemType[] = ['tarea', 'compra', 'enlace', 'idea', 'nota', 'libro', 'regalo'];
+export const PROJECT_TYPE_ORDER: readonly ItemType[] = ['tarea', 'compra', 'candidatura', 'enlace', 'idea', 'nota', 'libro', 'regalo'];
 
 /** "3 tareas · 2 compras · 1 enlace". */
 export function countsText(counts: ProjectSummary['counts']): string {

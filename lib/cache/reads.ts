@@ -177,13 +177,14 @@ export async function readListCounts() {
   cacheLife('userData');
   const { userId, deps } = await sessionDeps();
   tagUserData(userId, ['items']);
-  const [ideas, notas, compras, regalos, libros, enlaces] = await Promise.all([
+  const [ideas, notas, compras, regalos, libros, enlaces, candidaturas] = await Promise.all([
     listByType(deps, 'idea'),
     listByType(deps, 'nota'),
     listByType(deps, 'compra'),
     listByType(deps, 'regalo'),
     listLibros(deps),
     listByType(deps, 'enlace'),
+    listByType(deps, 'candidatura'),
   ]);
   return {
     ideas: ideas.length,
@@ -191,6 +192,7 @@ export async function readListCounts() {
     enlaces: enlaces.length,
     compras: compras.length,
     regalos: regalos.length,
+    candidaturas: candidaturas.length,
     // Books still to read or being read; the read ones are a record, not a to-do.
     libros: libros.filter((b) => b.readingState !== 'leido').length,
   };

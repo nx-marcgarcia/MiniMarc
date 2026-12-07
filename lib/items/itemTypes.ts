@@ -182,6 +182,30 @@ export const ITEM_TYPES = {
     hasCheck: false,
     defaultView: 'list',
   },
+  candidatura: {
+    label: 'Candidatura',
+    plural: 'Candidaturas',
+    icon: 'briefcase',
+    fields: z.strictObject({
+      company: text.optional(),
+      /** Puesto. */
+      role: text.optional(),
+      /** "YYYY-MM-DD": cuándo se envió (lo pone la app al pasar a «Enviada» si falta). */
+      appliedOn: date.optional(),
+      /** "YYYY-MM-DD": cuándo volver a mirarla (llamar, escribir). Sin ella, a los 10 días de enviarla. */
+      followUpOn: date.optional(),
+      /** Qué CV o carta se mandó. */
+      cv: text.optional(),
+      contact: text.optional(),
+      salary: text.optional(),
+    }),
+    states: states(['por_enviar', 'Por enviar'], ['enviada', 'Enviada'], ['entrevistas', 'En entrevistas'], ['oferta', 'Oferta'], ['aceptada', 'Aceptada'], ['descartada', 'Descartada']),
+    initialState: 'por_enviar',
+    doneStates: ['aceptada', 'descartada'],
+    completeState: 'aceptada',
+    hasCheck: false,
+    defaultView: 'list',
+  },
 } as const satisfies Record<string, ItemTypeDef>;
 
 export type ItemTypeId = keyof typeof ITEM_TYPES;

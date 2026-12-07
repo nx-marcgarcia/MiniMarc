@@ -41,6 +41,7 @@ const TYPE_OPTIONS: { value: ItemType; label: string }[] = [
   { value: 'libro', label: 'Libros' },
   { value: 'enlace', label: 'Enlaces' },
   { value: 'nota', label: 'Notas' },
+  { value: 'candidatura', label: 'Candidaturas' },
 ];
 
 /** An own field of the item as the input's default value ("" when it has none). */
@@ -379,6 +380,39 @@ function ItemForm(props: ItemFormProps) {
           <label className="app-field">
             <span>Siguiente paso</span>
             <input className="app-input" name="nextStep" autoComplete="off" defaultValue={own(item, 'nextStep')} />
+          </label>
+        </InsetList>
+      )}
+
+      {type === 'candidatura' && (
+        <InsetList footer="Sin «Seguimiento», te la recuerda a los 10 días de enviarla. Al pasarla a «Enviada» se apunta el día si falta.">
+          <label className="app-field">
+            <span>Empresa</span>
+            <input className="app-input" name="company" autoComplete="off" defaultValue={own(item, 'company')} />
+          </label>
+          <label className="app-field">
+            <span>Puesto</span>
+            <input className="app-input" name="role" autoComplete="off" defaultValue={own(item, 'role')} />
+          </label>
+          <label className="app-field">
+            <span>Enviada el</span>
+            <input className="app-input" type="date" name="appliedOn" defaultValue={own(item, 'appliedOn')} />
+          </label>
+          <label className="app-field">
+            <span>Seguimiento</span>
+            <input className="app-input" type="date" name="followUpOn" defaultValue={own(item, 'followUpOn')} />
+          </label>
+          <label className="app-field">
+            <span>CV enviado</span>
+            <input className="app-input" name="cv" placeholder="Versión del CV o carta" autoComplete="off" defaultValue={own(item, 'cv')} />
+          </label>
+          <label className="app-field">
+            <span>Contacto</span>
+            <input className="app-input" name="contact" placeholder="Persona, correo…" autoComplete="off" defaultValue={own(item, 'contact')} />
+          </label>
+          <label className="app-field">
+            <span>Salario</span>
+            <input className="app-input" name="salary" autoComplete="off" defaultValue={own(item, 'salary')} />
           </label>
         </InsetList>
       )}

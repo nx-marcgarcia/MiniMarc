@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { ArchiveIcon, AutoIcon, BagIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
+import { ArchiveIcon, AutoIcon, BagIcon, BriefcaseIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
 import { InsetList, LargeTitle, Row } from '@/components/ui';
 import { readListCounts } from '@/lib/cache/reads';
 
@@ -41,6 +41,7 @@ function Hub({ counts }: { counts: Counts | null }) {
           subtitle="Cumpleaños, fechas e ideas de regalo"
           detail={count(counts?.regalos)}
         />
+        <Row href="/candidaturas" leading={tile(<BriefcaseIcon />)} title="Candidaturas" subtitle="Empresas, entrevistas y seguimiento" detail={count(counts?.candidaturas)} />
       </InsetList>
       <InsetList header="Para leer y ver">
         <Row href="/libros" leading={tile(<BookIcon />)} title="Libros" subtitle="Por leer y leyendo" detail={count(counts?.libros)} />

@@ -10,6 +10,7 @@ import type { PeopleRepo } from '@/lib/db/people';
 import type { ResurfaceAction, ResurfacingEvent, ResurfacingRepo } from '@/lib/db/resurfacing';
 import type { Item } from '@/lib/db/types';
 import { completionStatus, isOpen, ITEM_TYPES } from '@/lib/items/itemTypes';
+import { FOLLOW_UP_DAYS, nextFollowUp } from '@/lib/candidaturas';
 import { isWaiting } from '@/lib/tareas';
 import { madridDateTime, madridToUtc } from '@/lib/time';
 import type { Candidate } from './candidates';
@@ -48,6 +49,12 @@ async function find(deps: ActDeps, id: string): Promise<Item> {
 
 async function done(deps: ActDeps, item: Item): Promise<string> {
   if (!isOpen(item)) return 'Ya estaba cerrado';
+  // An application's «Hecho» is the follow-up done, not the application closed: next one in 10 days.
+  if (item.type === 'candidatura') {
+    const today = madridDateTime(deps.now(), deps.tz).date;
+    await deps.items.updateItem(item.id, { data: nextFollowUp(item.data, today) });
+    return `Seguimiento hecho. Te lo recuerdo en ${FOLLOW_UP_DAYS} días`;
+  }
   const after = await toggleDone({ items: deps.items, people: deps.people, sync: deps.sync }, item.id, deps.now());
   // A repeating task is still open: it moved on to its next date.
   if (isOpen(after) && after.dueAt !== item.dueAt) return 'Hecha. Pasa a su próxima fecha';

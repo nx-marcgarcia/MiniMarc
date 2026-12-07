@@ -66,6 +66,8 @@ export function destinationLabel(
       return 'Enlaces';
     case 'nota':
       return 'Notas';
+    case 'candidatura':
+      return 'Candidaturas';
   }
 }
 
