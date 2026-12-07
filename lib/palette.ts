@@ -22,6 +22,7 @@ export const PALETTE_ACTIONS: PaletteAction[] = [
   { id: 'nuevo-proyecto', label: 'Nuevo proyecto', href: '/proyectos?nuevo=1', keywords: ['crear', 'plan'] },
   { id: 'procesar', label: 'Procesar Bandeja', href: '/sin-clasificar', keywords: ['revisar', 'clasificar', 'bandeja', 'inbox'] },
   { id: 'revision', label: 'Revisión semanal', href: '/revision', keywords: ['revisar', 'semana', 'review'] },
+  { id: 'preguntar', label: 'Pregúntale a mi cerebro', href: '/preguntar', keywords: ['preguntar', 'pregunta', 'chat', 'ia', 'cerebro'] },
   go('hoy', 'Hoy', '/hoy', ['día', 'today']),
   go('semana', 'Semana', '/semana'),
   go('calendario', 'Calendario', '/agenda', ['agenda', 'citas']),

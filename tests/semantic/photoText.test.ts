@@ -5,7 +5,8 @@ import { createItemsRepo, type ItemsRepo } from '@/lib/db/items';
 import { createMemoryBackend } from '@/lib/db/memory';
 import { createPhotosRepo } from '@/lib/db/photos';
 import { createProjectsRepo } from '@/lib/db/projects';
-import { cleanPhotoText, NO_TEXT, readPhotoTexts } from '@/lib/semantic/photoText';
+import { cleanPhotoText, forgetPhotoText, NO_TEXT, readPhotoTexts } from '@/lib/semantic/photoText';
+import { deletePhoto } from '@/lib/photos/actions';
 import { brainUpkeep } from '@/lib/semantic/upkeep';
 import { fakeEmbedder } from './fakeEmbedder';
 
@@ -66,6 +67,22 @@ describe('texto de las fotos', () => {
   it('antes de la migración 0017 no hace nada', async () => {
     const broken = { ...backend, select: async () => Promise.reject(new Error('column item_photos.text_read_at does not exist')) };
     expect(await readPhotoTexts({ ...deps(), backend: broken })).toBe(0);
+  });
+});
+
+describe('borrar una foto', () => {
+  it('quita el texto del elemento y vuelve a leer las fotos que quedan', async () => {
+    const photos = createPhotosRepo(backend);
+    const item = await items.createItem({ type: 'compra', title: 'Ticket' });
+    const one = await photos.addPhoto({ itemId: item.id, path: 'u/t/1.webp', width: 1, height: 1 });
+    await photos.addPhoto({ itemId: item.id, path: 'u/t/2.webp', width: 1, height: 1 });
+    await readPhotoTexts(deps());
+    await deletePhoto({ userId: 'u', photos, storage: { upload: async () => {}, remove: async () => {}, sign: async () => new Map() }, forgetText: (id) => forgetPhotoText({ backend, items }, id) }, one.id);
+    expect((await items.listItems({ type: 'compra' }))[0].photoText).toBeNull();
+    expect(await readPhotoTexts(deps())).toBe(1);
+    const after = (await items.listItems({ type: 'compra' }))[0].photoText ?? '';
+    expect(after).toContain('u/t/2.webp');
+    expect(after).not.toContain('u/t/1.webp');
   });
 });
 

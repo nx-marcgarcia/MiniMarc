@@ -69,3 +69,20 @@ export async function readPhotoTexts(deps: PhotoTextDeps): Promise<number> {
   }
   return read;
 }
+
+/**
+ * After a photo is deleted: its text must not stay on the item. The item's photo text is cleared
+ * and its other photos are marked unread, so the next pass reads them again. Before 0017, nothing.
+ */
+export async function forgetPhotoText(deps: { backend: DbBackend; items: Pick<ItemsRepo, 'updateItem'> }, itemId: string): Promise<void> {
+  const { backend } = deps;
+  try {
+    await deps.items.updateItem(itemId, { photoText: null });
+  } catch (e) {
+    if (missingColumn(e)) return;
+    throw e;
+  }
+  for (const photo of await backend.select('item_photos', { eq: { item_id: itemId } })) {
+    await backend.update('item_photos', String(photo.id), { text_read_at: null });
+  }
+}

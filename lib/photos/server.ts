@@ -1,4 +1,7 @@
 /** Photo wiring for pages and server actions: the session client (RLS). Server only. */
+import { createSupabaseBackend } from '@/lib/db/backend';
+import { createSupabaseItemsRepo } from '@/lib/db/items';
+import { forgetPhotoText } from '@/lib/semantic/photoText';
 import { createSupabasePhotosRepo } from '@/lib/db/photos';
 import { createClient, requireUser } from '@/lib/supabase/server';
 import type { PhotoActionDeps } from './actions';
@@ -9,7 +12,12 @@ import { buildPhotoMap, type PhotoMap } from './view';
 export async function sessionPhotoDeps(): Promise<PhotoActionDeps> {
   const user = await requireUser();
   const client = await createClient();
-  return { userId: user.id, photos: createSupabasePhotosRepo(client), storage: createSupabasePhotoStorage(client) };
+  return {
+    userId: user.id,
+    photos: createSupabasePhotosRepo(client),
+    storage: createSupabasePhotoStorage(client),
+    forgetText: (itemId) => forgetPhotoText({ backend: createSupabaseBackend(client), items: createSupabaseItemsRepo(client) }, itemId),
+  };
 }
 
 /**

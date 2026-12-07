@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { ArchiveIcon, BagIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
+import { ArchiveIcon, AutoIcon, BagIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
 import { InsetList, LargeTitle, Row } from '@/components/ui';
 import { readListCounts } from '@/lib/cache/reads';
 
@@ -49,6 +49,9 @@ function Hub({ counts }: { counts: Counts | null }) {
       <InsetList header="Para pensar">
         <Row href="/ideas" leading={tile(<IdeaIcon />)} title="Ideas" subtitle="De semilla a en marcha" detail={count(counts?.ideas)} />
         <Row href="/notas" leading={tile(<NoteIcon />)} title="Notas" subtitle="Datos y apuntes que quieres guardar" detail={count(counts?.notas)} />
+      </InsetList>
+      <InsetList>
+        <Row href="/preguntar" leading={tile(<AutoIcon />)} title="Pregúntale a mi cerebro" subtitle="Respuestas con lo que tienes guardado" />
       </InsetList>
       <InsetList>
         <Row href="/archivo" leading={tile(<ArchiveIcon />)} title="Archivo" subtitle="Lo terminado y archivado, por meses" />

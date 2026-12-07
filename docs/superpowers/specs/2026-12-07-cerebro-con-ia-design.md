@@ -12,7 +12,7 @@ Fecha: 2026-12-07 · Origen: hoja de ruta v2, ideas 5 y 6. Marc aprobó las tres
 
 - Modelo `gemini-embedding-001`, 768 dimensiones. Texto indexado: título, notas, campos propios, autor, título del enlace y texto de fotos (máx. 2000 caracteres). Se guarda un hash del texto: solo se recalcula lo que cambió.
 - Se indexa en el cron (cada 30 min): hasta 100 elementos por pasada en **una** llamada por lotes. Lo nuevo tarda como mucho media hora en encontrarse por significado.
-- En /buscar, debajo de los resultados de texto, **Por significado**: hasta 8 elementos parecidos (similitud ≥ 0,62, ajustable con `SEMANTIC_MIN_SIMILARITY`) que no salieron ya. Una llamada por búsqueda (no en cada tecla: al enviar). ⌘K no lo usa.
+- En /buscar, debajo de los resultados de texto, **Por significado**: hasta 8 elementos parecidos (similitud ≥ 0,62, ajustable con `SEMANTIC_MIN_SIMILARITY`) que no salieron ya. Se lanza con un botón («Buscar por significado»), no al escribir: así la consulta solo va a la IA cuando Marc lo pide (una consulta puede ser de Trabajo) y no gasta llamadas. ⌘K no lo usa.
 
 ## 2. «Pregúntale a mi cerebro» (`/preguntar`)
 
@@ -23,6 +23,11 @@ Fecha: 2026-12-07 · Origen: hoja de ruta v2, ideas 5 y 6. Marc aprobó las tres
 
 - En el cron, hasta 5 fotos por pasada sin leer (de elementos que no son de Trabajo): una llamada con la imagen pidiendo el texto visible tal cual. Se guarda en `items.photo_text` (todas las fotos del elemento juntas), y entra en la búsqueda de texto y en el índice por significado.
 - Una foto sin texto marca igualmente `text_read_at` para no volver a leerla.
+- Al borrar una foto se vacía `photo_text` del elemento y sus otras fotos se vuelven a leer en la siguiente pasada.
+
+## Limitaciones conocidas
+
+- Las listas leen como mucho 1000 elementos por consulta (límite de PostgREST, ya existente en toda la app).
 
 ## No objetivos
 

@@ -10,6 +10,8 @@ export interface PhotoActionDeps {
   userId: string;
   photos: PhotosRepo;
   storage: PhotoStorage;
+  /** After deleting: drop the item's photo text (0017) so it is read again from the photos left. */
+  forgetText?: (itemId: string) => Promise<void>;
 }
 
 const size = (v: unknown): number | null => (Number.isInteger(v) && (v as number) > 0 && (v as number) <= 20000 ? (v as number) : null);
@@ -31,4 +33,5 @@ export async function deletePhoto(deps: PhotoActionDeps, id: string): Promise<vo
   if (!photo) throw new UserError('Esa foto ya no existe.');
   await deps.storage.remove([photo.path]);
   await deps.photos.removePhoto(id);
+  await deps.forgetText?.(photo.itemId);
 }

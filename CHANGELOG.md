@@ -2,13 +2,21 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2, bloque 5 (parte con IA): tu cerebro entiende y responde
+
+**Migración `0017_cerebro_ia.sql`**, después de la 0016 (la aplicas tú en el SQL Editor; activa la extensión `vector` de Supabase). Sin ella nada de esto aparece y todo funciona como antes. **Nada de Trabajo va a la IA**: ni elementos con área Trabajo ni los de un proyecto de Trabajo se indexan, se mandan como contexto ni se leen sus fotos. Diseño: `docs/superpowers/specs/2026-12-07-cerebro-con-ia-design.md`.
+
+- **Buscar por significado** (en Buscar, con un botón debajo de los resultados): encuentra lo parecido aunque no use las mismas palabras («obra en casa» → «Azulejos blancos»). Una llamada por pulsación; la consulta solo va a la IA si pulsas el botón. Los elementos se indexan en el cron cada 30 minutos (hasta 100 por pasada en una sola llamada), así que lo nuevo tarda como mucho media hora; la primera vez tarda unas horas en indexarlo todo.
+- **Pregúntale a mi cerebro** (`/preguntar`, en la Biblioteca y en ⌘K): una pregunta, una respuesta breve hecha solo con tus elementos (hasta 20, por significado y por texto) y la lista **De dónde lo saco**. Dice «No encuentro nada…» en vez de inventar. Dos llamadas por pregunta; no se guarda nada.
+- **Texto de fotos y documentos:** el cron lee el texto de hasta 5 fotos por pasada (tickets, facturas, etiquetas…) y lo guarda en el elemento, así la búsqueda normal y la de significado lo encuentran. Una llamada por foto.
+- Coste estimado con clave de pago: ≈1 €/mes con uso intenso. Todo cuenta contra el tope diario de Gemini (`GEMINI_DAILY_CAP`, 200). Ajustable: `SEMANTIC_MIN_SIMILARITY` (0,62 por defecto) y `GEMINI_EMBEDDING_MODEL`.
+
 ## v2, bloque 5 (parte sin IA): buscar más a fondo y guardar fragmentos
 
 **Migración `0016_busqueda_campos.sql`** (la aplicas tú en el SQL Editor; sin ella la búsqueda sigue como antes).
 
 - **La búsqueda mira también** los campos propios (siguiente paso de una idea, notas de lectura, «esperando a», variante, ocasión, resumen…), los títulos de las subtareas y los tags. Números como cantidades o precios no cuentan. Vale para /buscar, ⌘K y «Dónde se menciona».
 - **Guardar fragmento** en la extensión (versión 1.1.0): con texto seleccionado en una página, el popup ofrece guardarlo con un comentario («por qué te importa»). Se guarda como nota con la cita, el comentario y la página, y si ya tenías un enlace de esa página queda relacionado con él. Sin IA; con Trabajo activado va a Trabajo. Pide los permisos `activeTab` y `scripting` (Chrome puede pedir reactivarla). Ver `docs/extension.md`.
-- Pendiente, porque necesita IA: búsqueda por significado, «Pregúntale a mi cerebro» y texto de fotos y documentos.
 
 ## v2, bloque 4: relaciones y un detalle más cómodo
 
