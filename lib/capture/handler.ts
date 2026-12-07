@@ -12,6 +12,7 @@ import { isWorkTokenName } from '@/lib/auth/workToken';
 import { WRITES, type DataScope } from '@/lib/cache/tags';
 import type { Item } from '@/lib/db/types';
 import { captureText, EmptyCaptureError, type CaptureDeps, type CaptureResult } from './pipeline';
+import { MAX_QUOTE, saveFragment } from './fragment';
 import { saveTypedItem } from './typed';
 
 export const MAX_CAPTURE_LENGTH = 2000;
@@ -24,13 +25,23 @@ export interface CaptureRouteDeps {
 }
 
 const bodySchema = z.object({
-  text: z.string().max(MAX_CAPTURE_LENGTH),
+  /** Empty with `fragment`. */
+  text: z.string().max(MAX_CAPTURE_LENGTH).default(''),
   area: z.literal('trabajo').optional(),
   origin: z.enum(['siri', 'extension']).default('siri'),
   /** A chosen type (the extension's chips): saved directly, without the AI. Absent = Auto. */
   type: z.enum(['tarea', 'idea', 'compra', 'regalo', 'libro']).optional(),
   /** With `type: 'libro'`: the book's author (optional). */
   author: z.string().max(200).optional(),
+  /** «Guardar fragmento» (extension): the selected text of a page, saved as a note linked to it. Never through the AI. */
+  fragment: z
+    .object({
+      quote: z.string().max(MAX_QUOTE),
+      url: z.string().url().max(2000).refine((u) => /^https?:/i.test(u), 'Solo http(s)'),
+      pageTitle: z.string().max(300).optional(),
+      comment: z.string().max(MAX_CAPTURE_LENGTH).optional(),
+    })
+    .optional(),
 });
 
 // ---------- CORS (Task 15's Chrome extension) ----------
@@ -101,11 +112,26 @@ export async function handleCapture(req: Request, deps: CaptureRouteDeps): Promi
         message: tooLong ? `El texto supera los ${MAX_CAPTURE_LENGTH} caracteres` : 'Petición no válida',
       });
     }
-    const { text, origin, type } = parsed.data;
-    if (!text.trim()) return reply(400, { message: 'El texto está vacío' });
+    const { text, origin, type, fragment } = parsed.data;
     // A work token ("Siri trabajo") always captures to Trabajo, whatever the body says, so a
     // misconfigured Shortcut can never send work text to the AI.
     const area = isWorkToken(owner) ? 'trabajo' : parsed.data.area;
+    if (fragment) {
+      if (!fragment.quote.trim()) return reply(400, { message: 'El fragmento está vacío' });
+      const captureDeps = await deps.captureDeps(owner.userId);
+      try {
+        const saved = await saveFragment({ ...fragment, area }, captureDeps, origin);
+        const { id, type: t, title, area: a, needsReview } = saved.item;
+        return reply(200, {
+          items: [{ id, type: t, title, area: a, needsReview }],
+          eventIds: [],
+          message: saved.relatedTo ? 'Fragmento guardado en Notas, junto a su enlace' : 'Fragmento guardado en Notas',
+        });
+      } finally {
+        deps.invalidate(owner.userId, WRITES.capture);
+      }
+    }
+    if (!text.trim()) return reply(400, { message: 'El texto está vacío' });
 
     const captureDeps = await deps.captureDeps(owner.userId);
     let result: CaptureResult;

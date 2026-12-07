@@ -6,6 +6,7 @@
  * "Sin clasificar". Trabajo text never reaches the AI.
  * Pure: everything comes in through `deps` (tests use the memory backend and fakes).
  */
+import type { RelationsRepo } from '@/lib/db/relations';
 import type { Project, ProjectsRepo } from '@/lib/db/projects';
 import { createCita } from '@/lib/actions/events';
 import { SYNC_UNAVAILABLE } from '@/lib/actions/items';
@@ -60,6 +61,8 @@ export interface CaptureDeps {
   stores?: StoresRepo;
   links?: LinksRepo;
   tags?: TagsRepo;
+  /** Relations (0015): a saved fragment is related to its page's link. Optional. */
+  relations?: RelationsRepo;
   /** Projects (0014), for `>proyecto` and captures made in a project's page. Optional. */
   projects?: ProjectsRepo;
   /** Fetches a pasted link's page (title, image, site); never throws. Optional. */
