@@ -2782,3 +2782,25 @@ a.app-enlace__title:focus-visible {
   flex: none;
   width: 72px;
 }
+
+/* ---------- Relacionado / Dónde se menciona (hoja de un elemento) ---------- */
+.app-relation .ui-row__trailing {
+  padding-right: 8px;
+}
+
+/* The row's own button sits above the tap area (.app-press turns taps off for its content). */
+.app-relation .app-btn {
+  pointer-events: auto;
+}
+
+.app-relation__search .app-input {
+  width: 100%;
+}
+
+.app-sheet-meta {
+  margin: 0;
+  padding: 0 calc(var(--gutter) + 16px) 24px;
+  color: var(--label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}

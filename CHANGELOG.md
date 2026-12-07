@@ -2,6 +2,16 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2, bloque 4: relaciones y un detalle más cómodo
+
+**Migración `0015_relaciones.sql`** (la aplicas tú en el SQL Editor; sin ella todo funciona y la hoja no enseña «Relacionado»).
+
+- **Relacionado** en la hoja de cualquier elemento: lo que va con él (el enlace que inspiró una idea, la compra para un regalo…), en los dos sentidos, con su tipo, «Trabajo» y su estado si está cerrado. **Relacionar con…** busca con la búsqueda de siempre; **Quitar** lo deshace. Lo de la papelera no sale.
+- **Dónde se menciona:** hasta 5 elementos cuyo texto nombra a este y aún no están relacionados, con **Relacionar**. Sin IA: es la búsqueda normal con el título (de 4 letras o más).
+- **Abrir lo relacionado sin salir de la hoja**, con **Atrás** para volver. En la Bandeja se ven pero no se abren (allí guardar es clasificar).
+- **Pie de la hoja:** «Creado el 3 de noviembre · Última actividad hace 2 semanas» (abrir no cuenta como actividad).
+- La copia de seguridad JSON incluye las relaciones. Diseño: `docs/superpowers/specs/2026-12-07-relaciones-y-detalle-design.md`.
+
 ## v2: fiabilidad, planificación y Hoy útil (bloques 1 a 3 de la hoja de ruta)
 
 Sin migraciones: los campos nuevos viven en `items.data` y los valida el registro de tipos.

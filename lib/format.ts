@@ -75,3 +75,28 @@ export function originalText(item: Pick<Item, 'title' | 'sourceText'>): string |
   if (!source || source === item.title.trim()) return null;
   return source;
 }
+
+/** "hoy", "ayer", "hace 5 días", "hace 3 semanas", "hace 4 meses", "hace 2 años". */
+export function ago(date: string, today: string): string {
+  const days = Math.max(0, dayDiff(date, today));
+  if (days === 0) return 'hoy';
+  if (days === 1) return 'ayer';
+  if (days < 14) return `hace ${days} días`;
+  if (days < 60) return `hace ${Math.round(days / 7)} semanas`;
+  if (days < 730) return `hace ${Math.round(days / 30)} meses`;
+  return `hace ${Math.round(days / 365)} años`;
+}
+
+/**
+ * The foot of an item's sheet: "Creado el 3 de noviembre · Última actividad hace 2 semanas".
+ * Activity is `updatedAt` (only content moves it: opening an item is not activity); the same
+ * day as the creation it is left out. Days in Madrid.
+ */
+export function itemMetaLine(item: Pick<Item, 'createdAt' | 'updatedAt'>, today: string): string {
+  const created = madridDateTime(new Date(item.createdAt)).date;
+  const day = formatDay(created, today);
+  const parts = [day === 'Hoy' || day === 'Ayer' ? `Creado ${day.toLowerCase()}` : `Creado el ${day}`];
+  const updated = item.updatedAt ? madridDateTime(new Date(item.updatedAt)).date : created;
+  if (updated > created) parts.push(`Última actividad ${ago(updated, today)}`);
+  return parts.join(' · ');
+}

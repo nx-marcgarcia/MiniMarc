@@ -11,13 +11,14 @@ import { editPatchFromForm, newItemFormError } from '@/lib/actions/forms';
 import type { MovePatch } from '@/lib/actions/items';
 import { settle, type ActionResult } from '@/lib/actions/result';
 import type { Area, Item, ItemType, Person } from '@/lib/db/types';
-import { originalText } from '@/lib/format';
+import { itemMetaLine, originalText } from '@/lib/format';
 import { ITEM_TYPES } from '@/lib/items/itemTypes';
 import type { PhotoView } from '@/lib/photos/view';
 import { REPEAT_LABELS, REPEATS } from '@/lib/recurrence';
 import { parseSubtasks, type Subtask } from '@/lib/subtasks';
 import { madridDateTime } from '@/lib/time';
 import { ItemPhotos } from './ItemPhotos';
+import { ItemRelations } from './ItemRelations';
 import { SplitCompra } from './SplitCompra';
 import { SubtasksEditor } from './SubtasksEditor';
 import { useProjectOptions } from './useProjectOptions';
@@ -78,13 +79,22 @@ export function ItemSheet(props: ItemSheetProps) {
   const [pending, startTransition] = useTransition();
   // The item whose "Separar en productos" view is showing (closing the sheet leaves it).
   const [splitting, setSplitting] = useState<string | null>(null);
-  const editing = mode.kind === 'edit' ? mode.item : null;
+  // Related items opened from «Relacionado», on top of the one the sheet was opened with.
+  // Reset on close; a different item opened from the list starts with an empty trail.
+  const [trail, setTrail] = useState<{ from: string; items: Item[] }>({ from: '', items: [] });
+  const base = mode.kind === 'edit' ? mode.item : null;
+  const nested = base && trail.from === base.id ? trail.items : [];
+  const editing = nested.at(-1) ?? base;
+  const isNested = nested.length > 0;
   const split = editing !== null && splitting === editing.id;
-  const title = split ? 'Separar en productos' : editing ? (props.reviewMode ? 'Clasificar' : 'Editar') : mode.kind === 'new' ? mode.defaults.label : '';
+  const title = split ? 'Separar en productos' : editing ? (props.reviewMode && !isNested ? 'Clasificar' : 'Editar') : mode.kind === 'new' ? mode.defaults.label : '';
   const onClose = () => {
     setSplitting(null);
+    setTrail({ from: '', items: [] });
     props.onClose();
   };
+  const openRelated = base ? (item: Item) => setTrail({ from: base.id, items: [...nested, item] }) : undefined;
+  const back = () => setTrail((t) => ({ ...t, items: t.items.slice(0, -1) }));
 
   return (
     <Sheet
@@ -94,6 +104,10 @@ export function ItemSheet(props: ItemSheetProps) {
       leading={
         split ? (
           <button type="button" className="ui-bar-button" onClick={() => setSplitting(null)}>
+            Atrás
+          </button>
+        ) : isNested ? (
+          <button type="button" className="ui-bar-button" onClick={back}>
             Atrás
           </button>
         ) : (
@@ -124,6 +138,14 @@ export function ItemSheet(props: ItemSheetProps) {
         <ItemForm
           key={editing ? editing.id : `new-${String(open)}`}
           {...props}
+          mode={editing ? { kind: 'edit', item: editing } : mode}
+          // Photos are loaded for the item the sheet was opened with only; the Bandeja's
+          // «Clasificar» is for that one too.
+          photos={isNested ? undefined : props.photos}
+          reviewMode={isNested ? false : props.reviewMode}
+          nested={isNested}
+          // The Bandeja saves by filing the item: there, related items show but do not open.
+          onOpenRelated={props.reviewMode ? undefined : openRelated}
           onClose={onClose}
           onStartSplit={editing ? () => setSplitting(editing.id) : undefined}
           startTransition={startTransition}
@@ -133,10 +155,16 @@ export function ItemSheet(props: ItemSheetProps) {
   );
 }
 
-type ItemFormProps = ItemSheetProps & { startTransition: TransitionStartFunction; onStartSplit?: () => void };
+type ItemFormProps = ItemSheetProps & {
+  startTransition: TransitionStartFunction;
+  onStartSplit?: () => void;
+  /** Opened from «Relacionado»: its photos are not loaded. */
+  nested?: boolean;
+  onOpenRelated?: (item: Item) => void;
+};
 
 function ItemForm(props: ItemFormProps) {
-  const { open, mode, people, photos, reviewMode, onClose, onCreate, onSave, onComplete, onArchive, onDelete, onStartSplit, startTransition } = props;
+  const { open, mode, people, photos, reviewMode, nested, onClose, onCreate, onSave, onComplete, onArchive, onDelete, onStartSplit, onOpenRelated, startTransition } = props;
   const router = useRouter();
   const projectOptions = useProjectOptions(open);
   const item = mode.kind === 'edit' ? mode.item : null;
@@ -234,7 +262,7 @@ function ItemForm(props: ItemFormProps) {
         </InsetList>
       )}
 
-      {item && (
+      {item && !nested && (
         <InsetList header="Fotos">
           <ItemPhotos itemId={item.id} photos={photos ?? []} />
         </InsetList>
@@ -459,6 +487,8 @@ function ItemForm(props: ItemFormProps) {
         </p>
       )}
 
+      {item && open && <ItemRelations item={item} onOpen={onOpenRelated} />}
+
       {item && (
         <InsetList>
           <button type="button" className="ui-row app-action" onClick={() => onComplete(item)}>
@@ -493,6 +523,8 @@ function ItemForm(props: ItemFormProps) {
           </button>
         </InsetList>
       )}
+
+      {item && <p className="app-sheet-meta">{itemMetaLine(item, madridDateTime(new Date()).date)}</p>}
     </form>
   );
 }
