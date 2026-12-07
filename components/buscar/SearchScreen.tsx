@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import { listCapturePeople } from '@/app/actions/capture';
 import { addItem, deleteItem, moveItem, toggleDone, undoDelete } from '@/app/actions/items';
-import { search, type SearchResponse } from '@/app/actions/search';
+import { search, searchSense, type SearchResponse, type SenseResponse } from '@/app/actions/search';
 import { CloseIcon, SearchIcon } from '@/components/icons';
 import { RowThumb } from '@/components/items/ItemRow';
 import { ItemSheet } from '@/components/items/ItemSheet';
@@ -50,6 +50,8 @@ export function SearchScreen() {
   const [searching, setSearching] = useState(false);
   const [sheet, setSheet] = useState<{ open: boolean; item: Item | null }>({ open: false, item: null });
   const [toast, setToast] = useState<ToastState | null>(null);
+  // «Por significado» for one query; asked for with a button (it goes through the AI).
+  const [sense, setSense] = useState<{ query: string; result: SenseResponse | null; error: string | null } | null>(null);
   const [, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
@@ -96,6 +98,15 @@ export function SearchScreen() {
     return () => clearTimeout(t);
   }, [query, includeDeleted]);
 
+  async function runSense() {
+    const q = query.trim();
+    const shown = (results?.groups ?? []).flatMap((g) => (g.kind === 'items' ? g.items.map((i) => i.id) : []));
+    setSense({ query: q, result: null, error: null });
+    const r = await settle(() => searchSense(q, shown), 'No se ha podido buscar por significado.');
+    setSense((s) => (s?.query === q ? { query: q, result: r.ok ? r.value : null, error: r.ok ? null : r.error } : s));
+  }
+  const senseFor = sense && sense.query === query.trim() ? sense : null;
+
   function submit(e: FormEvent) {
     e.preventDefault();
     void runSearch(query, includeDeleted);
@@ -139,6 +150,43 @@ export function SearchScreen() {
 
   const item = sheet.item;
   const photos = results?.photos ?? {};
+
+  function itemRow(i: Item, rowPhotos = photos) {
+    const deleted = Boolean(i.deletedAt);
+    const subtitle = subtitleFor(i, deleted || i.needsReview);
+    return (
+      <div key={i.id}>
+        <div className="ui-row app-item">
+          <div className="ui-row__body app-press">
+            {deleted ? (
+              <Link href="/bandeja/papelera" className="app-press__hit" aria-label={`«${i.title}», en la Papelera`} />
+            ) : (
+              <button
+                type="button"
+                className="app-press__hit"
+                aria-label={`Abrir «${i.title}»`}
+                onClick={() => setSheet({ open: true, item: i })}
+              />
+            )}
+            <span className="ui-row__text">
+              <span className="ui-row__title" data-done={(!i.archived && !isOpen(i)) || undefined}>
+                <LinkText text={i.title} />
+              </span>
+              {subtitle && (
+                <span className="ui-row__subtitle">
+                  <LinkText text={subtitle} />
+                </span>
+              )}
+            </span>
+            {closedLabel(i) && <span className="ui-row__detail">{closedLabel(i)}</span>}
+            {rowPhotos[i.id]?.[0] && <RowThumb url={rowPhotos[i.id][0].url} />}
+          </div>
+        </div>
+        {i.link && !deleted && <LinkPreviewCard item={i} inRow />}
+      </div>
+    );
+  }
+
 
   return (
     <>
@@ -199,45 +247,28 @@ export function SearchScreen() {
               </InsetList>
             ) : (
               <InsetList key={group.key} header={group.label}>
-                {group.items.map((i) => {
-                  const deleted = Boolean(i.deletedAt);
-                  const subtitle = subtitleFor(i, deleted || i.needsReview);
-                  return (
-                    <div key={i.id}>
-                      <div className="ui-row app-item">
-                        <div className="ui-row__body app-press">
-                          {deleted ? (
-                            <Link href="/bandeja/papelera" className="app-press__hit" aria-label={`«${i.title}», en la Papelera`} />
-                          ) : (
-                            <button
-                              type="button"
-                              className="app-press__hit"
-                              aria-label={`Abrir «${i.title}»`}
-                              onClick={() => setSheet({ open: true, item: i })}
-                            />
-                          )}
-                          <span className="ui-row__text">
-                            <span className="ui-row__title" data-done={(!i.archived && !isOpen(i)) || undefined}>
-                              <LinkText text={i.title} />
-                            </span>
-                            {subtitle && (
-                              <span className="ui-row__subtitle">
-                                <LinkText text={subtitle} />
-                              </span>
-                            )}
-                          </span>
-                          {closedLabel(i) && <span className="ui-row__detail">{closedLabel(i)}</span>}
-                          {photos[i.id]?.[0] && <RowThumb url={photos[i.id][0].url} />}
-                        </div>
-                      </div>
-                      {i.link && !deleted && <LinkPreviewCard item={i} inRow />}
-                    </div>
-                  );
-                })}
+                {group.items.map((i) => itemRow(i))}
               </InsetList>
             ),
           )}
           {results && results.total === 0 && query.trim() && <p className="app-empty">Sin resultados para «{results.query}».</p>}
+          {senseFor?.result && senseFor.result.items.length > 0 && (
+            <InsetList header="Por significado">{senseFor.result.items.map((i) => itemRow(i, senseFor.result!.photos))}</InsetList>
+          )}
+          {senseFor?.result && senseFor.result.items.length === 0 && <p className="app-empty">Nada más parecido.</p>}
+          {senseFor?.error && (
+            <p className="app-form__error" role="alert">
+              {senseFor.error}
+            </p>
+          )}
+          {results && !includeDeleted && query.trim().length >= 3 && !senseFor?.result && (
+            <div className="app-sense">
+              <button type="button" className="app-btn app-btn--tint" disabled={senseFor !== null && !senseFor.error} onClick={() => void runSense()}>
+                {senseFor && !senseFor.error ? 'Buscando…' : 'Buscar por significado'}
+              </button>
+              <p className="app-sense__hint">Encuentra lo parecido aunque no use las mismas palabras. La búsqueda pasa por la IA; lo de Trabajo nunca sale.</p>
+            </div>
+          )}
         </div>
       </LargeTitle>
 
@@ -245,7 +276,7 @@ export function SearchScreen() {
         open={sheet.open && item?.type !== 'libro'}
         mode={item && item.type !== 'libro' ? { kind: 'edit', item } : { kind: 'new', defaults: { type: 'idea', label: '' } }}
         people={people}
-        photos={item ? photos[item.id] : undefined}
+        photos={item ? (photos[item.id] ?? senseFor?.result?.photos[item.id]) : undefined}
         reviewMode={item?.needsReview}
         onClose={closeSheet}
         onCreate={(fd) => settle(() => addItem(fd), OFFLINE)}
@@ -264,7 +295,7 @@ export function SearchScreen() {
       <LibroSheet
         open={sheet.open && item?.type === 'libro'}
         mode={item?.type === 'libro' ? { kind: 'edit', item } : { kind: 'new', state: 'por_leer' }}
-        photos={item ? photos[item.id] : undefined}
+        photos={item ? (photos[item.id] ?? senseFor?.result?.photos[item.id]) : undefined}
         onClose={closeSheet}
         onSaved={(_state, notice) => {
           if (notice) showToast(notice);

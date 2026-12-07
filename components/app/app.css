@@ -2804,3 +2804,18 @@ a.app-enlace__title:focus-visible {
   font-size: 13px;
   line-height: 18px;
 }
+
+/* /buscar: «Buscar por significado». */
+.app-sense {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 4px calc(var(--gutter) + 16px) 24px;
+}
+
+.app-sense__hint {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
