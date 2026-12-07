@@ -384,3 +384,19 @@ describe('0015_relaciones.sql', () => {
     expect(s).toMatch(/b_id\s+uuid not null references public\.items\(id\) on delete cascade/);
   });
 });
+
+describe('0016_busqueda_campos.sql', () => {
+  const s = sql('0016_busqueda_campos.sql');
+
+  it('search_data_text es inmutable (la exige una columna generada) y solo toma textos', () => {
+    expect(s).toMatch(/create or replace function public\.search_data_text\(d jsonb, tags text\[\]\)\s+returns text\s+language sql\s+immutable/);
+    expect(s).toMatch(/jsonb_typeof\(v\) = 'string'/);
+  });
+
+  it('rehace search_text con lo de 0009 más los campos propios y los tags, normalizado', () => {
+    expect(s).toMatch(/alter table public\.items drop column if exists search_text;/);
+    expect(s).toMatch(/add column search_text text generated always as \(\s+public\.search_normalize\(/);
+    for (const col of ['title', 'notes', 'source_text', 'author', 'link_title']) expect(s).toContain(`coalesce(${col}, '')`);
+    expect(s).toContain('public.search_data_text(data, tags)');
+  });
+});

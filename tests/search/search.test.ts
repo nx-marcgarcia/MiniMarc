@@ -97,6 +97,26 @@ describe('búsqueda (memoria)', () => {
     expect(ids.sort()).toEqual([a.id, b.id, c.id, d.id, e.id].sort());
   });
 
+  it('busca también en los campos propios, las subtareas y los tags (0016), no en números', async () => {
+    const idea = await items.createItem({ type: 'idea', title: 'Blog', data: { nextStep: 'Elegir plantilla' } });
+    const tarea = await items.createItem({
+      type: 'tarea',
+      title: 'Mudanza',
+      area: 'personal',
+      data: { subtasks: [{ title: 'Pedir cajas de cartón', done: false }], waitingFor: 'Rosendo' },
+    });
+    const libro = await items.createItem({ type: 'libro', title: 'Libro', data: { readingNotes: 'La cita del faro' } });
+    const etiquetada = await items.createItem({ type: 'idea', title: 'Algo', tags: ['jardinería'] });
+    await items.createItem({ type: 'compra', title: 'Tornillos', data: { quantity: 1234 } });
+    const ids = async (q: string) => (await runSearch(search, q, { includeDeleted: false })).groups.flatMap((g) => (g.kind === 'items' ? g.items.map((i) => i.id) : []));
+    expect(await ids('plantilla')).toEqual([idea.id]);
+    expect(await ids('carton')).toEqual([tarea.id]);
+    expect(await ids('rosendo')).toEqual([tarea.id]);
+    expect(await ids('faro')).toEqual([libro.id]);
+    expect(await ids('jardineria')).toEqual([etiquetada.id]);
+    expect(await ids('1234')).toEqual([]);
+  });
+
   it('todas las palabras deben aparecer', async () => {
     await items.createItem({ type: 'idea', title: 'Viaje a Roma' });
     await items.createItem({ type: 'idea', title: 'Viaje a París' });

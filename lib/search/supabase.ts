@@ -1,6 +1,6 @@
 /**
  * Search on Supabase with the query builder (session client: RLS limits it to Marc). Each term is
- * an `ilike '%term%'` on search_text (0009, normalised: no case, no accents), all of them ANDed.
+ * an `ilike '%term%'` on search_text (0009, normalised: no case, no accents; 0016 adds the own fields, subtasks and tags), all of them ANDed.
  * Before 0009 (no search_text column) it falls back to an or=() of ilike over the original
  * columns: case-insensitive, but accents must match.
  */
