@@ -2,6 +2,14 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2, bloque 5 (parte sin IA): buscar más a fondo y guardar fragmentos
+
+**Migración `0016_busqueda_campos.sql`** (la aplicas tú en el SQL Editor; sin ella la búsqueda sigue como antes).
+
+- **La búsqueda mira también** los campos propios (siguiente paso de una idea, notas de lectura, «esperando a», variante, ocasión, resumen…), los títulos de las subtareas y los tags. Números como cantidades o precios no cuentan. Vale para /buscar, ⌘K y «Dónde se menciona».
+- **Guardar fragmento** en la extensión (versión 1.1.0): con texto seleccionado en una página, el popup ofrece guardarlo con un comentario («por qué te importa»). Se guarda como nota con la cita, el comentario y la página, y si ya tenías un enlace de esa página queda relacionado con él. Sin IA; con Trabajo activado va a Trabajo. Pide los permisos `activeTab` y `scripting` (Chrome puede pedir reactivarla). Ver `docs/extension.md`.
+- Pendiente, porque necesita IA: búsqueda por significado, «Pregúntale a mi cerebro» y texto de fotos y documentos.
+
 ## v2, bloque 4: relaciones y un detalle más cómodo
 
 **Migración `0015_relaciones.sql`** (la aplicas tú en el SQL Editor; sin ella todo funciona y la hoja no enseña «Relacionado»).
