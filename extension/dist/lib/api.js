@@ -49,6 +49,37 @@ export async function sendCapture(baseUrl, token, text, area, type, author) {
     const message = await readMessage(res);
     return res.ok ? { ok: true, message } : { ok: false, message: message ?? fallbackMessage(res.status) };
 }
+/** «Guardar fragmento»: the selected text of a page, saved as a note linked to it (never through the AI). */
+export async function sendFragment(baseUrl, token, fragment, area) {
+    if (!fragment.quote.trim())
+        return { ok: false, message: 'No hay texto seleccionado' };
+    if (!token.trim())
+        return { ok: false, message: NO_TOKEN };
+    const body = {
+        origin: 'extension',
+        fragment: {
+            quote: fragment.quote.slice(0, 2000),
+            url: fragment.url,
+            ...(fragment.pageTitle?.trim() && { pageTitle: fragment.pageTitle.trim().slice(0, 300) }),
+            ...(fragment.comment?.trim() && { comment: fragment.comment.trim() }),
+        },
+    };
+    if (area)
+        body.area = area;
+    let res;
+    try {
+        res = await fetch(apiUrl(baseUrl, '/api/capture'), {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token.trim()}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        });
+    }
+    catch {
+        return { ok: false, message: NETWORK_ERROR };
+    }
+    const message = await readMessage(res);
+    return res.ok ? { ok: true, message } : { ok: false, message: message ?? fallbackMessage(res.status) };
+}
 /** Today's summary (the cached headline; the app never spends an AI call for it). */
 export async function fetchHoy(baseUrl, token) {
     if (!token.trim())

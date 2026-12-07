@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Digest } from '@/lib/digest/build';
 import { toHoyResponse } from '@/lib/digest/hoyApi';
-import { fetchHoy, sendCapture, type HoySummary } from '@/extension/lib/api';
+import { fetchHoy, sendCapture, sendFragment, type HoySummary } from '@/extension/lib/api';
 
 const BASE = 'https://mini-marc-personal.vercel.app/';
 const TOKEN = 'ap_test';
@@ -106,5 +106,25 @@ describe('fetchHoy', () => {
     const digest: Digest = { ...summary, dates: [], dayTasks: [], tasks: { personal: { items: [], more: 0 }, trabajo: { items: [], more: 0 } } };
     const fromServer: HoySummary = toHoyResponse(digest);
     expect(fromServer).toEqual(summary);
+  });
+});
+
+describe('sendFragment', () => {
+  it('manda la cita, la página y el comentario recortado como fragment, sin texto ni tipo', async () => {
+    const f = mockFetch(200, { message: 'Fragmento guardado en Notas' });
+    const r = await sendFragment(BASE, TOKEN, { quote: 'La cita', url: 'https://x.es/a', pageTitle: ' Artículo ', comment: '  Ojo ' }, 'trabajo');
+    expect(r).toEqual({ ok: true, message: 'Fragmento guardado en Notas' });
+    expect(JSON.parse(String(f.mock.calls[0][1].body))).toEqual({
+      origin: 'extension',
+      area: 'trabajo',
+      fragment: { quote: 'La cita', url: 'https://x.es/a', pageTitle: 'Artículo', comment: 'Ojo' },
+    });
+  });
+
+  it('sin selección o sin token no llama a la red', async () => {
+    const f = mockFetch(200, {});
+    expect((await sendFragment(BASE, TOKEN, { quote: '  ', url: 'https://x.es' })).ok).toBe(false);
+    expect((await sendFragment(BASE, ' ', { quote: 'Cita', url: 'https://x.es' })).ok).toBe(false);
+    expect(f).not.toHaveBeenCalled();
   });
 });

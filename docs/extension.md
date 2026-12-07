@@ -32,6 +32,15 @@ Si recompilas, pulsa el botón de recargar de la extensión en `chrome://extensi
 
 El token se guarda en `chrome.storage.local`, solo en este ordenador; no se sincroniza con tu cuenta de Google. Para anularlo, revócalo en Ajustes.
 
+## Guardar un fragmento
+
+Selecciona texto en una página y abre la extensión (icono o atajo). Arriba sale **Fragmento de esta página** con la cita; añade si quieres por qué te importa y pulsa **Guardar fragmento** (o Intro).
+
+- Se guarda como una **nota** con la cita, tu comentario y la dirección de la página. No pasa por la IA.
+- Si ya tenías guardado un enlace de esa página, la nota queda **relacionada** con él (hace falta la migración 0015).
+- Con el maletín de Trabajo activado (o un token de Trabajo), la nota va a Trabajo.
+- Para leer la selección la extensión pide los permisos `activeTab` y `scripting`: solo actúa sobre la pestaña en la que la abres, y solo cuando la abres. Tras actualizarla, Chrome puede pedirte que la vuelvas a activar.
+
 ## 4. Atajo de teclado
 
 - Mac: **Cmd+Mayús+Y**. Windows/Linux: **Ctrl+Mayús+Y**.

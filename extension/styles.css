@@ -271,3 +271,14 @@ ul.list li:last-child {
 [hidden] {
   display: none !important;
 }
+
+/* «Guardar fragmento»: the selected text, quoted. */
+.quote {
+  margin: 0;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+  white-space: pre-wrap;
+  max-height: 140px;
+  overflow: auto;
+}

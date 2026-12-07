@@ -3,7 +3,7 @@
   "name": "Agente Personal",
   "short_name": "Agente",
   "description": "Captura rápida y resumen de Hoy de Agente Personal.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "action": {
     "default_title": "Agente Personal",
     "default_popup": "popup.html",
@@ -30,7 +30,7 @@
     }
   },
   "options_page": "options.html",
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["https://mini-marc-personal.vercel.app/*"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

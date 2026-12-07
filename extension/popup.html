@@ -23,6 +23,16 @@
         <p style="margin: 0">Falta el token de la app. <a href="options.html" id="setup-link">Configúralo en Opciones</a>.</p>
       </div>
 
+      <form id="fragment" class="glass stack capture" autocomplete="off" hidden>
+        <h2>Fragmento de esta página</h2>
+        <blockquote id="fragment-quote" class="quote"></blockquote>
+        <textarea id="fragment-comment" rows="2" maxlength="2000" placeholder="Por qué te importa (opcional)" aria-label="Comentario del fragmento"></textarea>
+        <div class="capture-row">
+          <button type="submit" class="primary" id="fragment-send">Guardar fragmento</button>
+        </div>
+        <p id="fragment-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
       <form id="capture" class="glass stack capture" autocomplete="off">
         <textarea
           id="text"

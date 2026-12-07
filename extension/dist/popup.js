@@ -3,7 +3,7 @@
  * web bar's row of types (one tap, or Alt/Opción + 1…6) and Trabajo briefcase, then a
  * compact "Hoy". Text only via textContent, never innerHTML.
  */
-import { apiUrl, fetchHoy, sendCapture } from './lib/api.js';
+import { apiUrl, fetchHoy, sendCapture, sendFragment } from './lib/api.js';
 import { loadSettings, saveSettings } from './lib/settings.js';
 const $ = (id) => document.getElementById(id);
 const form = $('capture');
@@ -121,6 +121,56 @@ form.addEventListener('submit', async (e) => {
     }
     text.focus();
 });
+// ---------- Fragmento ----------
+/**
+ * The text selected in the active tab, read with activeTab + scripting (only when Marc opens the
+ * popup on that tab). Pages Chrome does not let extensions read (chrome://, the Web Store) give null.
+ */
+async function pageSelection() {
+    try {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (!tab?.id || !tab.url || !/^https?:/.test(tab.url))
+            return null;
+        const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => String(window.getSelection() ?? '') });
+        const quote = typeof res?.result === 'string' ? res.result.trim() : '';
+        return quote ? { quote, url: tab.url, pageTitle: tab.title } : null;
+    }
+    catch {
+        return null;
+    }
+}
+const fragmentForm = $('fragment');
+const fragmentComment = $('fragment-comment');
+const fragmentSend = $('fragment-send');
+let fragment = null;
+function showFragment(f) {
+    fragment = f;
+    $('fragment-quote').textContent = f.quote.length > 400 ? `${f.quote.slice(0, 400)}…` : f.quote;
+    fragmentForm.hidden = false;
+    fragmentComment.focus();
+}
+fragmentComment.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        fragmentForm.requestSubmit();
+    }
+});
+fragmentForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!fragment || fragmentSend.disabled)
+        return;
+    const settings = await settingsReady;
+    fragmentSend.disabled = true;
+    setStatus($('fragment-status'), 'Guardando…');
+    const r = await sendFragment(settings.baseUrl, settings.token, { ...fragment, comment: fragmentComment.value }, trabajo ? 'trabajo' : undefined);
+    if (r.ok) {
+        setStatus($('fragment-status'), r.message ?? 'Fragmento guardado');
+    }
+    else {
+        fragmentSend.disabled = false;
+        setStatus($('fragment-status'), r.message ?? 'No se ha podido guardar.', true);
+    }
+});
 // ---------- Hoy ----------
 function taskWhen(t) {
     if (!t.dueAt)
@@ -184,6 +234,9 @@ async function init() {
         send.disabled = true;
         return;
     }
+    const selected = await pageSelection();
+    if (selected)
+        showFragment(selected);
     setStatus($('hoy-status'), 'Cargando…');
     await loadHoy(settings);
 }
