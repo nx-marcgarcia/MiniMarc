@@ -364,3 +364,23 @@ describe('0014_proyectos.sql', () => {
     expect(s).toMatch(/create unique index if not exists projects_user_name_uniq on public\.projects \(user_id, lower\(btrim\(name\)\)\);/);
   });
 });
+
+describe('0015_relaciones.sql', () => {
+  const s = sql('0015_relaciones.sql');
+  const owner =
+    'for all to authenticated\\s+using \\(user_id = \\(select auth\\.uid\\(\\)\\) and \\(select private\\.is_allowed_user\\(\\)\\)\\)\\s+with check \\(user_id = \\(select auth\\.uid\\(\\)\\) and \\(select private\\.is_allowed_user\\(\\)\\)\\);';
+
+  it('crea item_relations con RLS de propietario y usuario permitido', () => {
+    expect(s).toMatch(/create table if not exists public\.item_relations \(/);
+    expect(s).toMatch(/alter table public\.item_relations enable row level security;/);
+    expect(s).toMatch(/drop policy if exists item_relations_owner on public\.item_relations;/);
+    expect(s).toMatch(new RegExp(`create policy item_relations_owner on public\\.item_relations\\s+${owner}`));
+  });
+
+  it('el par va ordenado, no se repite y se borra con sus elementos', () => {
+    expect(s).toMatch(/check \(a_id < b_id\)/);
+    expect(s).toMatch(/create unique index if not exists item_relations_pair_uniq on public\.item_relations \(a_id, b_id\);/);
+    expect(s).toMatch(/a_id\s+uuid not null references public\.items\(id\) on delete cascade/);
+    expect(s).toMatch(/b_id\s+uuid not null references public\.items\(id\) on delete cascade/);
+  });
+});

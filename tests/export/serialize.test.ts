@@ -67,6 +67,7 @@ const data = (over: Partial<ExportData> = {}): ExportData => ({
   itemLinks: [],
   tags: [],
   projects: [],
+  relations: [],
   settings: null,
   apiTokens: [],
   ...over,
@@ -243,7 +244,7 @@ describe('collectExport', () => {
 
   it('una parte opcional que falla (migración sin aplicar) queda vacía', async () => {
     const backend = createMemoryBackend();
-    const failing = { ...backend, select: async (t: string, w?: never) => { if (['item_photos', 'person_dates', 'stores', 'item_links', 'tags', 'projects'].includes(t)) throw new Error('no table'); return backend.select(t as never, w); } };
+    const failing = { ...backend, select: async (t: string, w?: never) => { if (['item_photos', 'person_dates', 'stores', 'item_links', 'tags', 'projects', 'item_relations'].includes(t)) throw new Error('no table'); return backend.select(t as never, w); } };
     const out = await collectExport({
       backend: failing as never,
       settings: async () => { throw new Error('x'); },
@@ -255,6 +256,7 @@ describe('collectExport', () => {
     expect(out.itemLinks).toEqual([]);
     expect(out.tags).toEqual([]);
     expect(out.projects).toEqual([]);
+    expect(out.relations).toEqual([]);
     expect(out.settings).toBeNull();
     expect(out.apiTokens).toEqual([]);
   });
