@@ -1,9 +1,10 @@
 'use client';
 
+import { AddButton } from '@/components/app/AddButton';
 import { useRef, useState, useTransition } from 'react';
 import { addItem, deleteItem, moveItem, toggleDone, undoDelete } from '@/app/actions/items';
 import { ItemSheet, type SheetMode } from '@/components/items/ItemSheet';
-import { IdeaIcon, PlusIcon } from '@/components/icons';
+import { IdeaIcon } from '@/components/icons';
 import { InsetList, LargeTitle, Segmented, Toast, type ToastProps } from '@/components/ui';
 import type { MovePatch } from '@/lib/actions/items';
 import { settle, type ActionResult } from '@/lib/actions/result';
@@ -101,15 +102,11 @@ export function IdeasScreen({ ideas }: { ideas: Item[] }) {
       <LargeTitle
         title="Ideas"
         trailing={
-          <button
-            type="button"
-            className="ui-bar-button"
-            aria-label={NEW_IDEA.label}
-            title="Formulario manual. Para escribir y que la IA lo ordene, usa la barra «Apunta algo»"
+          <AddButton
+            what={NEW_IDEA.label}
+            hint="Formulario manual. Para escribir y que la IA lo ordene, usa la barra «Apunta algo»"
             onClick={() => setSheet({ open: true, mode: { kind: 'new', defaults: NEW_IDEA } })}
-          >
-            <PlusIcon />
-          </button>
+          />
         }
       >
         <div className="app-segmented">

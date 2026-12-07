@@ -1,10 +1,10 @@
 'use client';
 
+import { AddButton } from '@/components/app/AddButton';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { AreaFilter } from '@/components/app/AreaFilter';
-import { PlusIcon } from '@/components/icons';
 import { LargeTitle } from '@/components/ui';
 import type { AreaFilter as Filter } from '@/lib/area';
 import type { ProjectCard } from '@/lib/cache/reads';
@@ -71,9 +71,7 @@ export function ProyectosScreen({ area, available, active, paused, done }: Proye
       title="Proyectos"
       trailing={
         available ? (
-          <button type="button" className="ui-bar-button" aria-label="Nuevo proyecto" onClick={() => setOpen(true)}>
-            <PlusIcon />
-          </button>
+          <AddButton what="Nuevo proyecto" onClick={() => setOpen(true)} />
         ) : undefined
       }
     >

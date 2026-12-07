@@ -11,6 +11,7 @@ import {
   IdeaIcon,
   LibraryIcon,
   ArchiveIcon,
+  AutoIcon,
   WeekIcon,
   NoteIcon,
   SearchIcon,
@@ -72,6 +73,9 @@ const SIDEBAR: { header?: string; links: SidebarLink[] }[] = [
     ],
   },
   {
+    links: [{ key: 'preguntar', label: 'Pregúntale a mi cerebro', href: '/preguntar', icon: <AutoIcon /> }],
+  },
+  {
     links: [
       { key: 'archivo', label: 'Archivo', href: '/archivo', icon: <ArchiveIcon /> },
       { key: 'revision', label: 'Revisión semanal', href: '/revision', icon: <WeekIcon /> },
@@ -91,7 +95,7 @@ export function AppNav({ active }: { active: Section | null }) {
   return (
     <>
       <Glass as="nav" className="app-sidebar" aria-label="Secciones">
-        <p className="app-sidebar__title">Agente</p>
+        <p className="app-sidebar__title">Mi cerebro</p>
         <CaptureLink className="app-sidebar__link app-sidebar__capture">
           <span className="app-sidebar__icon" aria-hidden>
             <CaptureIcon />

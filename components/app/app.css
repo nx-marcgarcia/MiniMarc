@@ -109,8 +109,11 @@
     transition: background-color var(--duration-fast) linear;
   }
 
-  .app-sidebar__link:hover {
-    background-color: var(--fill-pressed);
+  /* Hover is only a hint, never like the current section (one highlighted link at a time). */
+  @media (hover: hover) {
+    .app-sidebar__link:not([aria-current="page"]):not(.app-sidebar__capture):hover {
+      background-color: color-mix(in srgb, var(--fill-pressed) 60%, transparent);
+    }
   }
 
   .app-sidebar__link[aria-current="page"] {
@@ -1433,9 +1436,21 @@
     left: 0;
   }
 
+  /* An action, not a section: a filled button, so it never reads as the current page. */
   .app-sidebar__capture {
-    color: var(--accent);
+    justify-content: center;
+    margin-bottom: 6px;
+    background-color: var(--accent);
+    color: var(--on-accent);
     font-weight: 600;
+  }
+
+  .app-sidebar__capture .app-sidebar__icon {
+    color: inherit;
+  }
+
+  .app-sidebar__capture:hover {
+    opacity: 0.9;
   }
 }
 

@@ -1,10 +1,11 @@
 'use client';
 
+import { AddButton } from '@/components/app/AddButton';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState, useTransition } from 'react';
 import { addReminders, deleteAgendaEvent } from '@/app/actions/events';
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '@/components/icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { HOY_VIEWS, ViewSwitch } from '@/components/app/ViewSwitch';
 import { Glass, Toast } from '@/components/ui';
 import { addDays, dayDots, dayTitle, monthTitle, WEEKDAY_INITIALS, type AgendaItem } from '@/lib/agenda/week';
@@ -159,9 +160,7 @@ export function AgendaScreen({ today, selected: initialSelected, days, items, er
             </button>
           </div>
           <div className="ui-navbar__trailing">
-            <button type="button" className="ui-bar-button" aria-label="Nueva cita" onClick={() => setNewOpen(true)}>
-              <PlusIcon />
-            </button>
+            <AddButton what="Nueva cita" onClick={() => setNewOpen(true)} />
           </div>
         </div>
 

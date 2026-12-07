@@ -36,12 +36,12 @@ test('la lista dice el siguiente paso, o que falta uno', () => {
 test('sin la migración 0014 lo dice y no ofrece crear', () => {
   renderScreen(<ProyectosScreen area="todo" available={false} active={[]} paused={[]} done={[]} />);
   expect(screen.getByText(/Falta aplicar la migración 0014/)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Nuevo proyecto' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Añadir (nuevo proyecto)' })).toBeNull();
 });
 
 test('crear un proyecto manda el formulario', async () => {
   const { user } = renderScreen(<ProyectosScreen area="todo" available active={[]} paused={[]} done={[]} />);
-  await user.click(screen.getByRole('button', { name: 'Nuevo proyecto' }));
+  await user.click(screen.getByRole('button', { name: 'Añadir (nuevo proyecto)' }));
   await user.type(await screen.findByLabelText('Nombre'), 'Reforma baño');
   await user.click(screen.getByRole('button', { name: 'Crear' }));
   await waitFor(() => expect(projectsActions.createProject).toHaveBeenCalledTimes(1));

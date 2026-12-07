@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Agente Personal",
-  "short_name": "Agente",
-  "description": "Captura rápida y resumen de Hoy de Agente Personal.",
-  "version": "1.1.0",
+  "name": "Mi cerebro",
+  "short_name": "Mi cerebro",
+  "description": "Captura rápida, fragmentos y resumen de Hoy de Mi cerebro.",
+  "version": "1.2.0",
   "action": {
-    "default_title": "Agente Personal",
+    "default_title": "Mi cerebro",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

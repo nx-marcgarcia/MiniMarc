@@ -22,8 +22,8 @@ const startupImage = SPLASH_SIZES.flatMap(([w, h]) =>
 );
 
 export const metadata: Metadata = {
-  title: 'Agente Personal',
-  description: 'Tareas, ideas, compras y regalos en un solo sitio.',
+  title: 'Mi cerebro',
+  description: 'Tu segundo cerebro: tareas, ideas, compras, lecturas y regalos en un solo sitio.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'Agente',
+    title: 'Mi cerebro',
     startupImage,
     // 'default' keeps dark status-bar text over the pale glacier wallpaper (and light text in dark mode);
     // 'black-translucent' would force white text, unreadable over the light glass bar.

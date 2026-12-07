@@ -28,7 +28,7 @@ export default function LoginPage({ searchParams }: { searchParams: SearchParams
   return (
     <main className="login">
       <div className="login__intro">
-        <h1 className="ui-large-title">Agente Personal</h1>
+        <h1 className="ui-large-title">Mi cerebro</h1>
         <p className="login__lead">Tareas, ideas, compras y regalos en un solo sitio.</p>
       </div>
       <div className="login__actions">

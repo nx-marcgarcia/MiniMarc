@@ -1,8 +1,9 @@
 'use client';
 
+import { AddButton } from '@/components/app/AddButton';
 import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { deleteItem, moveItem, undoDelete } from '@/app/actions/items';
-import { BookIcon, PlusIcon } from '@/components/icons';
+import { BookIcon } from '@/components/icons';
 import { RowThumb } from '@/components/items/ItemRow';
 import { SwipeRow } from '@/components/items/SwipeRow';
 import { LinkPreviewCard } from '@/components/links/LinkPreviewCard';
@@ -120,14 +121,7 @@ export function LibrosScreen({ books, photos }: { books: Item[]; photos: PhotoMa
       <LargeTitle
         title="Libros"
         trailing={
-          <button
-            type="button"
-            className="ui-bar-button"
-            aria-label="Nuevo libro"
-            onClick={() => setSheet({ open: true, mode: { kind: 'new', state: tab } })}
-          >
-            <PlusIcon />
-          </button>
+          <AddButton what="Nuevo libro" onClick={() => setSheet({ open: true, mode: { kind: 'new', state: tab } })} />
         }
       >
         <div className="app-segmented">

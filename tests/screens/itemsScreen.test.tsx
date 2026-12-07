@@ -82,7 +82,7 @@ test('una tarea nueva aparece en la sección que acepta nuevas, no en la primera
     />,
   );
   itemsActions.addItem.mockReturnValue(new Promise(() => {})); // the save is still in flight
-  await user.click(screen.getByRole('button', { name: 'Nueva tarea' }));
+  await user.click(screen.getByRole('button', { name: 'Añadir (nueva tarea)' }));
   await screen.findByRole('dialog', { name: 'Nueva tarea' });
   await user.type(screen.getByLabelText('Título'), 'Comprar pan');
   await user.click(screen.getByRole('button', { name: 'Añadir' }));

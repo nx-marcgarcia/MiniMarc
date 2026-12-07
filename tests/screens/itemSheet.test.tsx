@@ -197,7 +197,7 @@ test('una tarea enseña su estado (con En espera) y no los campos de una compra'
 
 test('el formulario manual de una compra nueva pide también sus campos propios', async () => {
   const { user } = renderScreen(<ItemsScreen title="Compras" today="2026-10-22" sections={[]} newItem={{ type: 'compra', label: 'Nueva compra' }} />);
-  await user.click(screen.getByRole('button', { name: 'Nueva compra' }));
+  await user.click(screen.getByRole('button', { name: 'Añadir (nueva compra)' }));
   await screen.findByRole('dialog', { name: 'Nueva compra' });
   await user.type(screen.getByLabelText('Título'), 'Pilas AAA');
   await user.type(screen.getByLabelText('Precio'), '3,5');
@@ -230,7 +230,7 @@ test('repetir sin fecha avisa y no guarda', async () => {
 
 test('una compra no enseña «Repetir»', async () => {
   const { user } = renderScreen(<ItemsScreen title="Compras" today="2026-10-22" sections={[]} newItem={{ type: 'compra', label: 'Nueva compra' }} />);
-  await user.click(screen.getByRole('button', { name: 'Nueva compra' }));
+  await user.click(screen.getByRole('button', { name: 'Añadir (nueva compra)' }));
   await screen.findByRole('dialog', { name: 'Nueva compra' });
   expect(screen.queryByLabelText('Repetir')).toBeNull();
 });

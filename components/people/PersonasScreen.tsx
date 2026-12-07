@@ -1,8 +1,8 @@
 'use client';
 
+import { AddButton } from '@/components/app/AddButton';
 import Link from 'next/link';
 import { useState } from 'react';
-import { PlusIcon } from '@/components/icons';
 import { PERSONAS_VIEWS, ViewSwitch } from '@/components/app/ViewSwitch';
 import { PersonSheet } from '@/components/items/PersonSheet';
 import { LargeTitle } from '@/components/ui';
@@ -40,9 +40,7 @@ export function PersonasScreen({ cards }: { cards: PersonaCard[] }) {
     <LargeTitle
       title="Personas"
       trailing={
-        <button type="button" className="ui-bar-button" aria-label="Nueva persona" onClick={() => setOpen(true)}>
-          <PlusIcon />
-        </button>
+        <AddButton what="Nueva persona" onClick={() => setOpen(true)} />
       }
     >
       <ViewSwitch label="Vista" options={PERSONAS_VIEWS} current="/personas" />
