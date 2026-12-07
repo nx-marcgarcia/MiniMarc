@@ -48,6 +48,8 @@ export interface Item {
   linkSite: string | null;
   /** Dirección o sitio de la nota (0010); va al campo Ubicación del evento de Calendar. */
   location: string | null;
+  /** Text read from the item's photos by the AI (0017); searchable. Null when none or before 0017. */
+  photoText: string | null;
   /** Fields of the item's type (0011), validated by the registry: `ITEM_TYPES[type].fields`. */
   data: Record<string, unknown>;
   storeId: string | null;

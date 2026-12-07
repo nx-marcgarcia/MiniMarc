@@ -77,6 +77,7 @@ export const CSV_COLUMNS = [
   'linkImage',
   'linkSite',
   'location',
+  'photoText',
   'data',
   'storeId',
   'projectId',

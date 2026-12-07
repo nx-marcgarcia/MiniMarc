@@ -1,6 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { ZodType } from 'zod';
-import type { AiCallOptions, AiProvider } from '@/lib/ai/provider';
+import type { AiCallOptions, AiImage, AiProvider, Embedder, EmbedPurpose } from '@/lib/ai/provider';
 import { DEFAULT_TZ, toMadrid } from '@/lib/time';
 
 // The only module allowed to import the Gemini SDK (enforced by tests/ai/gemini.test.ts).
@@ -27,6 +27,8 @@ export type GenerateRequest = {
   /** JSON Schema the answer must match, when the caller has one. */
   jsonSchema?: unknown;
   thinking: ThinkingLevelName;
+  /** Sent before the prompt (reading the text of a photo). */
+  image?: AiImage;
 };
 /** One SDK call returning the response text. Injectable so tests never touch the network. */
 export type GenerateFn = (req: GenerateRequest, signal: AbortSignal) => Promise<string>;
@@ -49,12 +51,12 @@ export type GeminiOptions = {
 
 function sdkGenerate(apiKey: string | undefined): GenerateFn {
   let client: GoogleGenAI | undefined;
-  return async ({ model, prompt, json, jsonSchema, thinking }, signal) => {
+  return async ({ model, prompt, json, jsonSchema, thinking, image }, signal) => {
     if (!apiKey) throw new Error('Falta GEMINI_API_KEY');
     client ??= new GoogleGenAI({ apiKey });
     const res = await client.models.generateContent({
       model,
-      contents: prompt,
+      contents: image ? [{ role: 'user', parts: [{ inlineData: { mimeType: image.mimeType, data: image.data } }, { text: prompt }] }] : prompt,
       config: {
         abortSignal: signal,
         // 'DEFAULT' sends nothing: the model decides, as before this option existed.
@@ -127,9 +129,9 @@ export function createGeminiProvider(opts: GeminiOptions = {}): AiProvider {
     counter.count++;
   }
 
-  async function call(prompt: string, json: boolean, callOpts?: AiCallOptions): Promise<string> {
+  async function call(prompt: string, json: boolean, callOpts?: AiCallOptions & { image?: AiImage }): Promise<string> {
     const timeoutMs = callOpts?.timeoutMs ?? opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    const req = { model, prompt, json, jsonSchema: callOpts?.jsonSchema, thinking };
+    const req = { model, prompt, json, jsonSchema: callOpts?.jsonSchema, thinking, ...(callOpts?.image && { image: callOpts.image }) };
     takeCall();
     try {
       return await withTimeout(generate, req, timeoutMs);
@@ -145,8 +147,81 @@ export function createGeminiProvider(opts: GeminiOptions = {}): AiProvider {
       const text = await call(prompt, true, callOpts);
       return schema.parse(JSON.parse(text));
     },
-    generateText(prompt: string, callOpts?: AiCallOptions) {
+    generateText(prompt: string, callOpts?: AiCallOptions & { image?: AiImage }) {
       return call(prompt, false, callOpts);
+    },
+  };
+}
+
+// ---------- Vectores (búsqueda por significado) ----------
+
+export const DEFAULT_EMBEDDING_MODEL = 'gemini-embedding-001';
+export const EMBEDDING_DIMENSIONS = 768;
+
+export type EmbedRequest = { model: string; texts: string[]; purpose: EmbedPurpose; dimensions: number };
+/** One SDK call for the whole batch. Injectable so tests never touch the network. */
+export type EmbedFn = (req: EmbedRequest, signal: AbortSignal) => Promise<number[][]>;
+
+function sdkEmbed(apiKey: string | undefined): EmbedFn {
+  let client: GoogleGenAI | undefined;
+  return async ({ model, texts, purpose, dimensions }, signal) => {
+    if (!apiKey) throw new Error('Falta GEMINI_API_KEY');
+    client ??= new GoogleGenAI({ apiKey });
+    const res = await client.models.embedContent({
+      model,
+      contents: texts,
+      config: {
+        abortSignal: signal,
+        taskType: purpose === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT',
+        outputDimensionality: dimensions,
+      },
+    });
+    const vectors = (res.embeddings ?? []).map((e) => e.values ?? []);
+    if (vectors.length !== texts.length || vectors.some((v) => v.length !== dimensions)) throw new Error('Respuesta de vectores no válida');
+    return vectors;
+  };
+}
+
+export type EmbedderOptions = Pick<GeminiOptions, 'apiKey' | 'timeoutMs' | 'dailyCap' | 'counter' | 'now'> & { model?: string; embed?: EmbedFn };
+
+/**
+ * Vectors with Gemini. Each batch is one call and counts against the same daily cap as the
+ * rest (shared counter in production). No retry: the cron tries again in 30 minutes.
+ */
+export function createGeminiEmbedder(opts: EmbedderOptions = {}): Embedder {
+  const model = opts.model ?? (process.env.GEMINI_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL);
+  const dailyCap = opts.dailyCap ?? positiveInt(process.env.GEMINI_DAILY_CAP) ?? DEFAULT_DAILY_CAP;
+  const embed = opts.embed ?? sdkEmbed(opts.apiKey ?? process.env.GEMINI_API_KEY);
+  const counter = opts.counter ?? (opts.embed ? createDailyCounter() : sharedCounter);
+  const now = opts.now ?? (() => new Date());
+  return {
+    model,
+    dimensions: EMBEDDING_DIMENSIONS,
+    async embed(texts, purpose) {
+      if (texts.length === 0) return [];
+      const day = toMadrid(now(), DEFAULT_TZ).date;
+      if (counter.day !== day) {
+        counter.day = day;
+        counter.count = 0;
+      }
+      if (counter.count >= dailyCap) throw new Error('Tope diario de llamadas a Gemini alcanzado');
+      counter.count++;
+      const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+      const ctrl = new AbortController();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          embed({ model, texts, purpose, dimensions: EMBEDDING_DIMENSIONS }, ctrl.signal),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => {
+              ctrl.abort();
+              reject(new Error('Tiempo de espera agotado'));
+            }, timeoutMs);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
     },
   };
 }

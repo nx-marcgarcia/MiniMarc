@@ -12,7 +12,12 @@ import { serverPreviewFetcher } from '@/lib/links/server';
 import { createPushSubscriptionsRepo } from '@/lib/db/push';
 import { createSettingsRepo } from '@/lib/db/settings';
 import { buildDigestFor, buildWeekDigestFor } from '@/lib/digest/server';
-import { createSupabasePhotoStorage } from '@/lib/photos/storage';
+import { createSupabasePhotoStorage, downloadPhoto } from '@/lib/photos/storage';
+import { createGeminiEmbedder, createGeminiProvider } from '@/lib/ai/gemini';
+import { createSupabaseBackend } from '@/lib/db/backend';
+import { createSupabaseEmbeddingStore } from '@/lib/db/embeddings';
+import { createSupabaseProjectsRepo } from '@/lib/db/projects';
+import { brainUpkeep } from '@/lib/semantic/upkeep';
 import { sendPush } from '@/lib/push/send';
 import { deliverBriefing, runResurfacing, type ResurfaceDeps } from '@/lib/resurfacing/run';
 import { createTelegramClient } from '@/lib/telegram/client';
@@ -65,6 +70,17 @@ export async function morningRun(now = new Date()): Promise<MorningResult | { sk
     photos: createSupabasePhotosRepo(admin, { userId }),
     storage: createSupabasePhotoStorage(admin, { userId }),
     refreshPreviews: () => refreshMissingPreviews(items, serverPreviewFetcher),
+    brainUpkeep: () =>
+      brainUpkeep({
+        backend: createSupabaseBackend(admin, { userId }),
+        items,
+        projects: createSupabaseProjectsRepo(admin, { userId }),
+        read: (path) => downloadPhoto(admin, userId, path),
+        ai: createGeminiProvider(),
+        store: createSupabaseEmbeddingStore(admin, { userId }),
+        embedder: createGeminiEmbedder(),
+        now: () => now,
+      }),
     invalidate: (scopes) => revalidateUser(userId, scopes),
   });
 }

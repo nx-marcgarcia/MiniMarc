@@ -20,7 +20,7 @@ export function createMemorySearch(backend: DbBackend): SearchSource {
     async items({ terms }, { includeDeleted }) {
       const rows = await backend.select('items', includeDeleted ? {} : { isNull: ['deleted_at'] });
       return rows
-        .filter((r) => matchesAll(text(r.title, r.notes, r.source_text, r.author, r.link_title, ...dataStrings(r.data), ...dataStrings(r.tags)), terms))
+        .filter((r) => matchesAll(text(r.title, r.notes, r.source_text, r.author, r.link_title, ...dataStrings(r.data), ...dataStrings(r.tags), r.photo_text), terms))
         .map(rowToItem)
         .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
         .slice(0, RESULTS_MAX);

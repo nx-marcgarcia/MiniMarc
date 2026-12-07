@@ -400,3 +400,32 @@ describe('0016_busqueda_campos.sql', () => {
     expect(s).toContain('public.search_data_text(data, tags)');
   });
 });
+
+describe('0017_cerebro_ia.sql', () => {
+  const s = sql('0017_cerebro_ia.sql');
+  const owner =
+    'for all to authenticated\\s+using \\(user_id = \\(select auth\\.uid\\(\\)\\) and \\(select private\\.is_allowed_user\\(\\)\\)\\)\\s+with check \\(user_id = \\(select auth\\.uid\\(\\)\\) and \\(select private\\.is_allowed_user\\(\\)\\)\\);';
+
+  it('item_embeddings con RLS de propietario, 768 dimensiones y borrado en cascada', () => {
+    expect(s).toMatch(/create extension if not exists vector with schema extensions;/);
+    expect(s).toMatch(/item_id\s+uuid primary key references public\.items\(id\) on delete cascade/);
+    expect(s).toMatch(/embedding\s+extensions\.vector\(768\) not null/);
+    expect(s).toMatch(/alter table public\.item_embeddings enable row level security;/);
+    expect(s).toMatch(new RegExp(`create policy item_embeddings_owner on public\\.item_embeddings\\s+${owner}`));
+  });
+
+  it('match_items corre con los permisos de quien llama y nunca da papelera ni Trabajo', () => {
+    const fn = s.slice(s.indexOf('create or replace function public.match_items'));
+    expect(fn).toMatch(/security invoker/);
+    expect(fn).not.toMatch(/security definer/);
+    expect(fn).toMatch(/i\.deleted_at is null/);
+    expect(fn).toMatch(/coalesce\(i\.area, ''\) <> 'trabajo'/);
+  });
+
+  it('search_text incluye el texto de las fotos y lo de 0016', () => {
+    expect(s).toMatch(/add column if not exists photo_text text;/);
+    expect(s).toMatch(/add column if not exists text_read_at timestamptz;/);
+    expect(s).toContain('public.search_data_text(data, tags)');
+    expect(s).toContain("coalesce(photo_text, '')");
+  });
+});

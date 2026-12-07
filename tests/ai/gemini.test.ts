@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { createGeminiProvider, DEFAULT_THINKING, type GenerateFn, type GenerateRequest } from '@/lib/ai/gemini';
+import { createGeminiEmbedder, createGeminiProvider, DEFAULT_THINKING, type GenerateFn, type GenerateRequest } from '@/lib/ai/gemini';
 
 const ROOT = path.resolve(__dirname, '../..');
 const SKIP = new Set(['node_modules', 'docs', 'tests']);
@@ -121,5 +121,30 @@ describe('GeminiProvider', () => {
     await expect(ai.generateText('c')).rejects.toThrow(/tope diario/i);
     day = new Date('2026-10-22T10:00:00Z');
     await expect(ai.generateText('d')).resolves.toBe('x');
+  });
+});
+
+describe('createGeminiEmbedder', () => {
+  const vec = (n: number) => Array.from({ length: 768 }, (_, i) => (i === n ? 1 : 0));
+
+  it('una llamada por lote, con el propósito y 768 dimensiones', async () => {
+    const calls: unknown[] = [];
+    const e = createGeminiEmbedder({
+      embed: async (req) => {
+        calls.push(req);
+        return req.texts.map((_, i) => vec(i));
+      },
+    });
+    const out = await e.embed(['uno', 'dos'], 'document');
+    expect(out).toHaveLength(2);
+    expect(calls).toEqual([{ model: 'gemini-embedding-001', texts: ['uno', 'dos'], purpose: 'document', dimensions: 768 }]);
+    expect(await e.embed([], 'query')).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('respeta el tope diario', async () => {
+    const e = createGeminiEmbedder({ dailyCap: 1, embed: async (req) => req.texts.map(() => vec(0)) });
+    await e.embed(['a'], 'query');
+    await expect(e.embed(['b'], 'query')).rejects.toThrow(/Tope diario/);
   });
 });

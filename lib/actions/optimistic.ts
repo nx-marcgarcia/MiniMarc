@@ -70,6 +70,7 @@ export function draftItem(fd: FormData, n: number, now: Date): Item | null {
     linkImage: null,
     linkSite: null,
     location: null,
+    photoText: null,
     data: {},
     storeId: null,
     projectId: null,

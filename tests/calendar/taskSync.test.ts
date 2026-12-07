@@ -71,6 +71,7 @@ function task(overrides: Partial<Item> = {}): Item {
     linkImage: null,
     linkSite: null,
     location: null,
+    photoText: null,
     data: {},
     storeId: null,
     projectId: null,

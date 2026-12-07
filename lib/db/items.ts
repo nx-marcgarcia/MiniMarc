@@ -63,6 +63,7 @@ const COLUMNS = {
   linkImage: 'link_image',
   linkSite: 'link_site',
   location: 'location',
+  photoText: 'photo_text',
   data: 'data',
   storeId: 'store_id',
   projectId: 'project_id',
@@ -147,6 +148,7 @@ const OPTIONAL_FIELDS = [
   'completedAt',
   'suggestion',
   'snoozedUntil',
+  'photoText',
 ] as const;
 
 function withoutEmptyOptionalFields(item: Partial<Item>): Partial<Item> {
@@ -205,6 +207,7 @@ export function createItemsRepo(
         linkImage: null,
         linkSite: null,
         location: null,
+        photoText: null,
         data: {},
         storeId: null,
         projectId: null,

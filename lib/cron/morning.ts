@@ -14,6 +14,8 @@
  *         storage objects first (the item_photos rows go with the item, on delete cascade). If
  *         either fails, the item stays and the next hourly run retries.
  *      c. Link previews never stored (the save's `after` failed or 0009 came later), capped.
+ *      d. AI upkeep (0017): text of up to 5 unread photos, then vectors for new or changed items
+ *         (one batched call). Never anything of Trabajo.
  *   3. Weekly summary, on the first working day of the week (shouldSendWeekly), after the daily one and
  *      apart from it: its own settings read, its own tag, and a failure never touches the daily
  *      result. last_weekly_date is saved before sending, so a week is never pushed twice.
@@ -57,6 +59,8 @@ export interface MorningDeps {
   storage: Pick<PhotoStorage, 'remove'>;
   /** Fetches link previews that were never stored (fallback for `after`); returns how many. */
   refreshPreviews?: () => Promise<number>;
+  /** Photo texts and vectors (lib/semantic/upkeep.ts); absent = none. */
+  brainUpkeep?: () => Promise<{ photosRead: number; embedded: number; failed: boolean }>;
   /** The resurfacing run (exact-time notices and the due reminder slot); absent = none. */
   resurface?: () => Promise<ResurfaceResult>;
   /** The briefing's Telegram message (with a rescued item); never throws. */
@@ -78,6 +82,9 @@ export interface MorningResult {
   purged: number;
   /** Link previews filled in by this run. */
   previews: number;
+  /** Photos whose text was read, and items given a vector, by this run. */
+  photosRead: number;
+  embedded: number;
   maintenanceFailed: boolean;
 }
 
@@ -240,6 +247,15 @@ async function maintain(deps: MorningDeps, r: MorningResult): Promise<void> {
       // Before 0009 (no link_site column) or a database hiccup: previews are only an extra.
     }
   }
+  if (deps.brainUpkeep) {
+    try {
+      const up = await deps.brainUpkeep();
+      r.photosRead = up.photosRead;
+      r.embedded = up.embedded;
+    } catch {
+      // Only an extra, like the previews: the next run tries again.
+    }
+  }
 }
 
 export async function runMorning(deps: MorningDeps): Promise<MorningResult> {
@@ -254,6 +270,8 @@ export async function runMorning(deps: MorningDeps): Promise<MorningResult> {
     syncFailed: 0,
     purged: 0,
     previews: 0,
+    photosRead: 0,
+    embedded: 0,
     maintenanceFailed: false,
   };
   try {
