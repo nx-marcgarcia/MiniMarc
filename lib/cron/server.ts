@@ -18,6 +18,7 @@ import { createSupabaseBackend } from '@/lib/db/backend';
 import { createSupabaseEmbeddingStore } from '@/lib/db/embeddings';
 import { createSupabaseProjectsRepo } from '@/lib/db/projects';
 import { createSupabaseRelationsRepo } from '@/lib/db/relations';
+import { createSupabaseHistoryRepo, HISTORY_KEEP_DAYS } from '@/lib/db/history';
 import { brainUpkeep } from '@/lib/semantic/upkeep';
 import { sendPush } from '@/lib/push/send';
 import { deliverBriefing, runResurfacing, type ResurfaceDeps } from '@/lib/resurfacing/run';
@@ -72,6 +73,7 @@ export async function morningRun(now = new Date()): Promise<MorningResult | { sk
     photos: createSupabasePhotosRepo(admin, { userId }),
     storage: createSupabasePhotoStorage(admin, { userId }),
     refreshPreviews: () => refreshMissingPreviews(items, serverPreviewFetcher),
+    purgeHistory: () => createSupabaseHistoryRepo(admin, { userId }).purgeOlderThan(HISTORY_KEEP_DAYS, now),
     brainUpkeep: () =>
       brainUpkeep({
         backend: createSupabaseBackend(admin, { userId }),

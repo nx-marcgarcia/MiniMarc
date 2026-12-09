@@ -59,6 +59,8 @@ export interface MorningDeps {
   storage: Pick<PhotoStorage, 'remove'>;
   /** Fetches link previews that were never stored (fallback for `after`); returns how many. */
   refreshPreviews?: () => Promise<number>;
+  /** Drops history entries older than 180 days (0019); absent = none. */
+  purgeHistory?: () => Promise<number>;
   /** Photo texts and vectors (lib/semantic/upkeep.ts); absent = none. */
   brainUpkeep?: () => Promise<{ photosRead: number; embedded: number; failed: boolean }>;
   /** The resurfacing run (exact-time notices and the due reminder slot); absent = none. */
@@ -245,6 +247,13 @@ async function maintain(deps: MorningDeps, r: MorningResult): Promise<void> {
       r.previews = await deps.refreshPreviews();
     } catch {
       // Before 0009 (no link_site column) or a database hiccup: previews are only an extra.
+    }
+  }
+  if (deps.purgeHistory) {
+    try {
+      await deps.purgeHistory();
+    } catch {
+      // Only housekeeping: the next run tries again.
     }
   }
   if (deps.brainUpkeep) {

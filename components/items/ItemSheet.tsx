@@ -18,6 +18,7 @@ import { REPEAT_LABELS, REPEATS } from '@/lib/recurrence';
 import { parseSubtasks, type Subtask } from '@/lib/subtasks';
 import { madridDateTime } from '@/lib/time';
 import { ItemPhotos } from './ItemPhotos';
+import { ItemHistory } from './ItemHistory';
 import { ItemRelations } from './ItemRelations';
 import { SplitCompra } from './SplitCompra';
 import { SubtasksEditor } from './SubtasksEditor';
@@ -556,6 +557,17 @@ function ItemForm(props: ItemFormProps) {
             Eliminar
           </button>
         </InsetList>
+      )}
+
+      {item && open && (
+        <ItemHistory
+          key={item.id}
+          item={item}
+          onRestored={() => {
+            onClose();
+            router.refresh();
+          }}
+        />
       )}
 
       {item && <p className="app-sheet-meta">{itemMetaLine(item, madridDateTime(new Date()).date)}</p>}

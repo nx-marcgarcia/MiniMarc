@@ -439,3 +439,21 @@ describe('0018_colecciones.sql', () => {
     expect(s).toMatch(/create unique index if not exists collections_user_name_uniq/);
   });
 });
+
+describe('0019_historial.sql', () => {
+  const s = sql('0019_historial.sql');
+  it('item_history con RLS de propietario y borrado con el elemento', () => {
+    expect(s).toMatch(/item_id\s+uuid not null references public\.items\(id\) on delete cascade/);
+    expect(s).toMatch(/alter table public\.item_history enable row level security;/);
+    expect(s).toMatch(/create policy item_history_owner on public\.item_history/);
+  });
+
+  it('el trigger apunta para el dueño del elemento, con search_path vacío, y las columnas que espera la app', () => {
+    expect(s).toMatch(/security definer\s+set search_path = ''/);
+    expect(s).toMatch(/values \(new\.user_id, new\.id, diff\)/);
+    expect(s).toMatch(/after update on public\.items/);
+    for (const c of ['title', 'notes', 'status', 'type', 'data', 'due_at', 'has_time', 'tags', 'area', 'archived', 'project_id', 'person_id', 'store_id', 'link', 'deleted_at']) {
+      expect(s).toContain(`'${c}'`);
+    }
+  });
+});

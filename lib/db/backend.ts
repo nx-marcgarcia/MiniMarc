@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export type TableName = 'items' | 'people' | 'item_photos' | 'person_dates' | 'stores' | 'item_links' | 'tags' | 'capture_log' | 'resurfacing_events' | 'projects' | 'item_relations' | 'collections';
+export type TableName = 'items' | 'people' | 'item_photos' | 'person_dates' | 'stores' | 'item_links' | 'tags' | 'capture_log' | 'resurfacing_events' | 'projects' | 'item_relations' | 'collections' | 'item_history';
 export type Row = Record<string, unknown>;
 
 /** Filtros combinados con AND. */

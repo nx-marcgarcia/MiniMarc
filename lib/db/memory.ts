@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DbBackend, Row, TableName, Where } from './backend';
 import { CONTENT_COLUMNS } from './contentColumns';
+import { HISTORY_COLUMNS } from './history';
 
 function matches(row: Row, where: Where = {}): boolean {
   for (const [k, v] of Object.entries(where.eq ?? {})) if (row[k] !== v) return false;
@@ -40,6 +41,7 @@ export function createMemoryBackend(opts: { now?: () => Date } = {}): DbBackend 
     projects: [],
     item_relations: [],
     collections: [],
+    item_history: [],
   };
 
   return {
@@ -59,6 +61,17 @@ export function createMemoryBackend(opts: { now?: () => Date } = {}): DbBackend 
       // Mirrors the items_touch_updated_at trigger (0013): only content moves updated_at.
       const touched =
         table === 'items' && CONTENT_COLUMNS.some((c) => c in patch && JSON.stringify(patch[c]) !== JSON.stringify(row[c]));
+      // Mirrors the items_record_history trigger (0019).
+      if (table === 'items') {
+        const changes: Row = {};
+        // Column defaults of the real table, so «missing» and «default» are the same value.
+        const DEFAULTS: Row = { data: {}, tags: [], archived: false, has_time: false };
+        const value = (c: string, v: unknown) => v ?? DEFAULTS[c] ?? null;
+        for (const c of HISTORY_COLUMNS) {
+          if (c in patch && JSON.stringify(value(c, patch[c])) !== JSON.stringify(value(c, row[c]))) changes[c] = { from: value(c, row[c]), to: value(c, patch[c]) };
+        }
+        if (Object.keys(changes).length > 0) tables.item_history.push({ id: randomUUID(), user_id: row.user_id ?? null, item_id: id, changed_at: now().toISOString(), changes });
+      }
       Object.assign(row, patch);
       if (touched) row.updated_at = now().toISOString();
       return { ...row };

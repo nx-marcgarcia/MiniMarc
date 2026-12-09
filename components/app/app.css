@@ -2877,3 +2877,13 @@ a.app-enlace__title:focus-visible {
   color: var(--label-secondary);
   font-size: 15px;
 }
+
+/* «Historial» in the item sheet. */
+.app-history .ui-row__trailing {
+  padding-right: 8px;
+}
+
+.app-history__lines {
+  white-space: normal;
+  font-size: 15px;
+}
