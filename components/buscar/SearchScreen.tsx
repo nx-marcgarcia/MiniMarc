@@ -9,6 +9,7 @@ import { search, searchSense, type SearchResponse, type SenseResponse } from '@/
 import { CloseIcon, SearchIcon } from '@/components/icons';
 import { RowThumb } from '@/components/items/ItemRow';
 import { ItemSheet } from '@/components/items/ItemSheet';
+import { CollectionSheet } from '@/components/colecciones/CollectionSheet';
 import { LibroSheet } from '@/components/libros/LibroSheet';
 import { LinkPreviewCard } from '@/components/links/LinkPreviewCard';
 import { LinkText } from '@/components/links/LinkText';
@@ -51,6 +52,7 @@ export function SearchScreen() {
   const [sheet, setSheet] = useState<{ open: boolean; item: Item | null }>({ open: false, item: null });
   const [toast, setToast] = useState<ToastState | null>(null);
   // «Por significado» for one query; asked for with a button (it goes through the AI).
+  const [saving, setSaving] = useState(false);
   const [sense, setSense] = useState<{ query: string; result: SenseResponse | null; error: string | null } | null>(null);
   const [, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -261,6 +263,13 @@ export function SearchScreen() {
               {senseFor.error}
             </p>
           )}
+          {results && !includeDeleted && query.trim() && (
+            <div className="app-sense">
+              <button type="button" className="app-btn app-btn--ghost" onClick={() => setSaving(true)}>
+                Guardar como colección
+              </button>
+            </div>
+          )}
           {results && !includeDeleted && query.trim().length >= 3 && !senseFor?.result && (
             <div className="app-sense">
               <button type="button" className="app-btn app-btn--tint" disabled={senseFor !== null && !senseFor.error} onClick={() => void runSense()}>
@@ -272,6 +281,7 @@ export function SearchScreen() {
         </div>
       </LargeTitle>
 
+      <CollectionSheet open={saving} onClose={() => setSaving(false)} draft={{ name: query.trim(), query: query.trim() }} />
       <ItemSheet
         open={sheet.open && item?.type !== 'libro'}
         mode={item && item.type !== 'libro' ? { kind: 'edit', item } : { kind: 'new', defaults: { type: 'idea', label: '' } }}

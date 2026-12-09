@@ -46,6 +46,9 @@ import { countPhotos, loadPhotoMap } from '@/lib/photos/server';
 import { createClient, requireUser } from '@/lib/supabase/server';
 import { DEFAULT_TZ, toMadrid } from '@/lib/time';
 import { tagUserData } from './server';
+import { collectionItems, groupCollection } from '@/lib/collections';
+import { createSupabaseCollectionsRepo } from '@/lib/db/collections';
+import { createSupabaseSearch } from '@/lib/search/supabase';
 
 // ---------- Item lists ----------
 
@@ -407,4 +410,29 @@ export async function readSettings() {
   const [user, client] = await Promise.all([requireUser(), createClient()]);
   tagUserData(user.id, ['settings']);
   return createSettingsRepo(client, user.id).get();
+}
+
+// ---------- Colecciones guardadas (0018) ----------
+
+export async function readColecciones() {
+  'use cache: private';
+  cacheLife('userData');
+  const { userId } = await sessionDeps();
+  tagUserData(userId, ['items']);
+  const repo = createSupabaseCollectionsRepo(await createClient());
+  const [available, collections] = await Promise.all([repo.available(), repo.list()]);
+  return { available, collections };
+}
+
+export async function readColeccion(id: string) {
+  'use cache: private';
+  cacheLife('userData');
+  const { userId, deps } = await sessionDeps();
+  tagUserData(userId, ['items', 'people']);
+  const client = await createClient();
+  const collection = await createSupabaseCollectionsRepo(client).get(id);
+  if (!collection) return null;
+  const items = await collectionItems({ search: createSupabaseSearch(client), items: deps.items }, collection);
+  const [people, photos] = await Promise.all([deps.people.listPeople(), loadPhotoMap(items)]);
+  return { collection, view: groupCollection(items), people, photos, today: madridToday() };
 }

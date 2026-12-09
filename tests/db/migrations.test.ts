@@ -429,3 +429,13 @@ describe('0017_cerebro_ia.sql', () => {
     expect(s).toContain("coalesce(photo_text, '')");
   });
 });
+
+describe('0018_colecciones.sql', () => {
+  const s = sql('0018_colecciones.sql');
+  it('crea collections con RLS de propietario y nombre único', () => {
+    expect(s).toMatch(/create table if not exists public\.collections \(/);
+    expect(s).toMatch(/alter table public\.collections enable row level security;/);
+    expect(s).toMatch(/create policy collections_owner on public\.collections\s+for all to authenticated\s+using \(user_id = \(select auth\.uid\(\)\) and \(select private\.is_allowed_user\(\)\)\)/);
+    expect(s).toMatch(/create unique index if not exists collections_user_name_uniq/);
+  });
+});

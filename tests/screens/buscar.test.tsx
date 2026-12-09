@@ -10,6 +10,7 @@ vi.mock('@/app/actions/items', () => import('./setup').then((m) => m.itemsAction
 vi.mock('@/app/actions/photos', () => ({ addPhoto: vi.fn(), deletePhoto: vi.fn() }));
 vi.mock('@/app/actions/capture', () => ({ listCapturePeople: vi.fn(async () => ok([])) }));
 vi.mock('@/app/actions/search', () => ({ search: vi.fn(), searchSense: vi.fn() }));
+vi.mock('@/app/actions/collections', () => ({ createCollection: vi.fn(), updateCollection: vi.fn() }));
 vi.mock('@/lib/supabase/browser', () => ({ createClient: vi.fn() }));
 vi.mock('next/navigation', () => import('./setup').then((m) => m.navigationModule));
 
@@ -39,4 +40,14 @@ test('con una consulta corta no se ofrece', async () => {
   await user.type(screen.getByRole('searchbox'), 'ob');
   await waitFor(() => expect(search).toHaveBeenCalled());
   expect(screen.queryByRole('button', { name: 'Buscar por significado' })).toBeNull();
+});
+
+test('«Guardar como colección» abre la hoja con la búsqueda ya puesta', async () => {
+  const { user } = renderScreen(<SearchScreen />);
+  await user.type(screen.getByRole('searchbox'), 'obra');
+  await screen.findByText('Reforma del baño');
+  await user.click(screen.getByRole('button', { name: 'Guardar como colección' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Nueva colección' });
+  expect((dialog.querySelector('input[name="name"]') as HTMLInputElement).value).toBe('obra');
+  expect((dialog.querySelector('input[name="query"]') as HTMLInputElement).value).toBe('obra');
 });

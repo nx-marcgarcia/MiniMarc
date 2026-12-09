@@ -21,6 +21,7 @@ export type Section =
   | 'revision'
   | 'buscar'
   | 'preguntar'
+  | 'colecciones'
   | 'ajustes';
 
 const SECTIONS: Section[] = [
@@ -45,6 +46,7 @@ const SECTIONS: Section[] = [
   'revision',
   'buscar',
   'preguntar',
+  'colecciones',
   'ajustes',
 ];
 

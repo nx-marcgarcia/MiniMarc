@@ -75,7 +75,10 @@ const SIDEBAR: { header?: string; links: SidebarLink[] }[] = [
     ],
   },
   {
-    links: [{ key: 'preguntar', label: 'Pregúntale a mi cerebro', href: '/preguntar', icon: <AutoIcon /> }],
+    links: [
+      { key: 'preguntar', label: 'Pregúntale a mi cerebro', href: '/preguntar', icon: <AutoIcon /> },
+      { key: 'colecciones', label: 'Colecciones', href: '/colecciones', icon: <FolderIcon /> },
+    ],
   },
   {
     links: [

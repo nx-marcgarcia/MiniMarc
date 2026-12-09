@@ -39,6 +39,7 @@ export function createMemoryBackend(opts: { now?: () => Date } = {}): DbBackend 
     resurfacing_events: [],
     projects: [],
     item_relations: [],
+    collections: [],
   };
 
   return {

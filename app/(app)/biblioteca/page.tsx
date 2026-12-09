@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { ArchiveIcon, AutoIcon, BagIcon, BriefcaseIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
+import { ArchiveIcon, AutoIcon, BagIcon, BriefcaseIcon, FolderIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
 import { InsetList, LargeTitle, Row } from '@/components/ui';
-import { readListCounts } from '@/lib/cache/reads';
+import { readColecciones, readListCounts } from '@/lib/cache/reads';
+import { describeCollection } from '@/lib/collections';
+import type { Collection } from '@/lib/db/collections';
 
 export const metadata: Metadata = { title: 'Biblioteca' };
 
@@ -11,7 +13,7 @@ type Counts = Awaited<ReturnType<typeof readListCounts>>;
 export default function BibliotecaPage() {
   return (
     <LargeTitle title="Biblioteca">
-      <Suspense fallback={<Hub counts={null} />}>
+      <Suspense fallback={<Hub counts={null} favorites={[]} />}>
         <HubWithCounts />
       </Suspense>
     </LargeTitle>
@@ -19,7 +21,8 @@ export default function BibliotecaPage() {
 }
 
 async function HubWithCounts() {
-  return <Hub counts={await readListCounts()} />;
+  const [counts, { collections }] = await Promise.all([readListCounts(), readColecciones()]);
+  return <Hub counts={counts} favorites={collections.filter((c) => c.pinned)} />;
 }
 
 const tile = (icon: React.ReactNode) => <span className="ui-icon-tile">{icon}</span>;
@@ -29,9 +32,16 @@ const count = (n: number | undefined) => (n ? String(n) : undefined);
  * Biblioteca: every collection, grouped by what you do with it (same groups as the sidebar), plus
  * Archivo, Revisión semanal and Ajustes. Hoy, Bandeja, Tareas and Proyectos are tabs of their own.
  */
-function Hub({ counts }: { counts: Counts | null }) {
+function Hub({ counts, favorites }: { counts: Counts | null; favorites: Collection[] }) {
   return (
     <>
+      {favorites.length > 0 && (
+        <InsetList header="Favoritas">
+          {favorites.map((c) => (
+            <Row key={c.id} href={`/colecciones/${c.id}`} leading={tile(<FolderIcon />)} title={c.name} subtitle={describeCollection(c)} />
+          ))}
+        </InsetList>
+      )}
       <InsetList header="Por conseguir">
         <Row href="/compras" leading={tile(<BagIcon />)} title="Compras" subtitle="Lo que quieres comprar, por tienda" detail={count(counts?.compras)} />
         <Row
@@ -53,6 +63,7 @@ function Hub({ counts }: { counts: Counts | null }) {
       </InsetList>
       <InsetList>
         <Row href="/preguntar" leading={tile(<AutoIcon />)} title="Pregúntale a mi cerebro" subtitle="Respuestas con lo que tienes guardado" />
+        <Row href="/colecciones" leading={tile(<FolderIcon />)} title="Colecciones" subtitle="Tus búsquedas guardadas" />
       </InsetList>
       <InsetList>
         <Row href="/archivo" leading={tile(<ArchiveIcon />)} title="Archivo" subtitle="Lo terminado y archivado, por meses" />

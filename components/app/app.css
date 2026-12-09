@@ -2853,3 +2853,27 @@ a.app-enlace__title:focus-visible {
 .app-ask__answer--none {
   color: var(--label-secondary);
 }
+
+/* A checkbox row in a form (Colecciones). */
+.app-check {
+  justify-content: space-between;
+  padding-right: 16px;
+}
+
+.app-check input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.app-collection {
+  display: grid;
+  gap: 8px;
+  padding: 0 calc(var(--gutter) + 16px) 16px;
+}
+
+.app-collection__what {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: 15px;
+}
