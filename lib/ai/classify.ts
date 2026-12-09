@@ -25,6 +25,11 @@ export type Classification = {
   category?: string;
   /** regalo */
   occasion?: string;
+  /** candidatura */
+  company?: string;
+  role?: string;
+  /** lugar */
+  city?: string;
   /** enlace */
   linkKind?: 'articulo' | 'video' | 'short' | 'hilo' | 'herramienta';
   /** fecha: "Aniversario", "Santo"… */
@@ -75,7 +80,7 @@ export function buildPrompt(text: string, ctx: ClassifyContext): string {
   const page = ctx.page
     ? `\nLa nota es solo un enlace. Página: «${ctx.page.title ?? 'sin título'}»${ctx.page.site ? ` (sitio: ${ctx.page.site})` : ''}. El enlace en sí lo guarda el programa: no lo copies en title; title = lo que es.`
     : '';
-  return `Clasifica la nota de Marc. Responde solo JSON: {"items":[{"kind","title","notes","personName","author","label","date","yearKnown","time","location","store","price","currency","quantity","tags","priority","category","occasion","linkKind","confidence"}]}.
+  return `Clasifica la nota de Marc. Responde solo JSON: {"items":[{"kind","title","notes","personName","author","label","date","yearKnown","time","location","store","price","currency","quantity","tags","priority","category","occasion","company","role","city","linkKind","confidence"}]}.
 Ahora: ${formatLongDate(ctx.now, ctx.tz)}, ${date} ${time} (hora local).
 Tipos (kind):
 - tarea: algo que Marc hace él solo.
@@ -87,6 +92,10 @@ Tipos (kind):
 - idea: una ocurrencia, un proyecto o algo que explorar; category = negocio, app, contenido, viaje, personal… si se ve.
 - enlace: algo para ver o leer después (artículo, vídeo, hilo, herramienta); linkKind = articulo, video, short, hilo o herramienta.
 - nota: un texto largo o un apunte que no es tarea, idea ni compra.
+- candidatura: una oferta de empleo a la que Marc se apunta o quiere apuntarse. title = "Puesto en Empresa"; company y role si se dicen. Es búsqueda de trabajo personal, no una tarea de Trabajo.
+- decision: algo que Marc ha decidido o tiene que decidir, con sus opciones o su motivo ("He decidido quedarme con Movistar porque…"). Las alternativas y el motivo van en notes.
+- documento: una factura, garantía, contrato, seguro, DNI, pasaporte o suscripción que guardar. date = cuándo vence o hay que renovarlo, si se dice.
+- lugar: un restaurante, bar, tienda física o sitio al que ir algún día ("el japonés de Ruzafa que me dijo Ainhoa"). category = restaurante, bar, museo…; city si se dice; personName = quién lo recomendó.
 Reglas:
 - Una nota puede traer varias cosas: devuelve un elemento por cada una. "Aliexpress: masaje de cabeza, cajón organizador de calcetines" son 2 compras, las dos con store {"name":"Aliexpress"}. "Comprar leche y llamar a mamá" son 1 compra y 1 tarea.
 - compra y regalo: store = la tienda si se nombra o se ve en un enlace ({"name","domain"}; domain sin www, solo si lo sabes). price = número sin símbolo ("unos 30€" → 30), currency = "EUR" salvo que diga otra; quantity = cuántas unidades si se dicen.
@@ -136,7 +145,12 @@ export async function classify(text: string, ctx: ClassifyContext, ai: AiProvide
     const tags = cleanTags(item.tags ?? []);
     if (tags.length) out.tags = tags;
     if (item.priority) out.priority = item.priority;
-    if (item.category && item.kind === 'idea') out.category = item.category;
+    if (item.category && (item.kind === 'idea' || item.kind === 'lugar')) out.category = item.category;
+    if (item.kind === 'candidatura') {
+      if (item.company) out.company = item.company;
+      if (item.role) out.role = item.role;
+    }
+    if (item.kind === 'lugar' && item.city) out.city = item.city;
     if (item.occasion && item.kind === 'regalo') out.occasion = item.occasion;
     if (item.linkKind && item.kind === 'enlace') out.linkKind = item.linkKind;
 
@@ -145,6 +159,13 @@ export async function classify(text: string, ctx: ClassifyContext, ai: AiProvide
       if (item.label) out.label = item.label;
       if (item.date) out.date = item.yearKnown ? item.date : `${NO_YEAR}${item.date.slice(4)}`;
       if (!out.personName || !out.label || !out.date) out.confidence = 0;
+      result.push(out);
+      continue;
+    }
+
+    if (item.kind === 'documento' || item.kind === 'decision' || item.kind === 'candidatura' || item.kind === 'lugar') {
+      // No due date for these: a documento's date is when it expires (any day, past or future).
+      if (item.kind === 'documento' && item.date) out.date = item.date;
       result.push(out);
       continue;
     }

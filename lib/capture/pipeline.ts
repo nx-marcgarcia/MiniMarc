@@ -436,6 +436,12 @@ function dataFor(type: ItemType, c: Classification, sc: Shortcuts, person: Perso
     data = { ...(c.category && { category: c.category }) };
   } else if (type === 'enlace') {
     data = { ...(c.linkKind && { kind: c.linkKind }) };
+  } else if (type === 'candidatura') {
+    data = { ...(c.company && { company: c.company }), ...(c.role && { role: c.role }) };
+  } else if (type === 'lugar') {
+    data = { ...(c.category && { category: c.category }), ...(c.city && { city: c.city }), ...(c.personName && { recommendedBy: c.personName }) };
+  } else if (type === 'documento') {
+    data = { ...(c.date && { expiresOn: c.date }) };
   }
   return isItemType(type) && ITEM_TYPES[type].fields.safeParse(data).success ? data : {};
 }

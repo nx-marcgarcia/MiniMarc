@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isValidDate } from '@/lib/time';
 
-export const CLASSIFICATION_KINDS = ['tarea', 'idea', 'compra', 'regalo', 'libro', 'cita', 'fecha', 'enlace', 'nota'] as const;
+export const CLASSIFICATION_KINDS = ['tarea', 'idea', 'compra', 'regalo', 'libro', 'cita', 'fecha', 'enlace', 'nota', 'candidatura', 'decision', 'documento', 'lugar'] as const;
 export type ClassificationKind = (typeof CLASSIFICATION_KINDS)[number];
 
 const optionalText = z
@@ -52,6 +52,11 @@ export const modelItemSchema = z.object({
   category: optionalText,
   /** regalo: "Cumpleaños", "Navidad"… */
   occasion: optionalText,
+  /** candidatura: the company and the job, as said. */
+  company: optionalText,
+  role: optionalText,
+  /** lugar: the city. */
+  city: optionalText,
   /** enlace: what the link is. */
   linkKind: z.enum(LINK_KINDS).nullish(),
   confidence: z.number().min(0).max(1),
