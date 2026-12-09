@@ -50,3 +50,10 @@ test('una tarea de Trabajo lleva la etiqueta Trabajo', () => {
   const row = screen.getByText('Informe').closest('.ui-row') as HTMLElement;
   expect(within(row).getByText(/Trabajo/)).toBeTruthy();
 });
+
+test('lo que no tiene nada que enseñar se dice en una sola frase al final', async () => {
+  const { quietLine } = await import('@/lib/hoy/quiet');
+  expect(quietLine({ noDates: true, inboxClear: true })).toBe('Sin fechas especiales en dos semanas y la Bandeja al día.');
+  expect(quietLine({ noDates: false, inboxClear: true })).toBe('La Bandeja al día.');
+  expect(quietLine({ noDates: false, inboxClear: false })).toBeNull();
+});

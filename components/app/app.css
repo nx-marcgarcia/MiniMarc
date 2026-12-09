@@ -2937,3 +2937,10 @@ a.app-enlace__title:focus-visible {
   width: 100%;
   resize: vertical;
 }
+
+/* Large screens: a wider column, so long titles and notes cut less (still one column to read). */
+@media (min-width: 1280px) {
+  .app-main {
+    max-width: 880px;
+  }
+}

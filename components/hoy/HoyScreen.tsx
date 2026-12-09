@@ -12,6 +12,7 @@ import { formatLongDate, madridToUtc } from '@/lib/time';
 import type { Candidate } from '@/lib/resurfacing/candidates';
 import { buildDayTimeline } from '@/lib/hoy/timeline';
 import { EMPTY_PICKS, headlineFor, type HoyPicks as Picks } from '@/lib/hoy/picks';
+import { quietLine } from '@/lib/hoy/quiet';
 import { DayTimeline } from './DayTimeline';
 import { ReviewReminder } from '@/components/revision/ReviewReminder';
 import { HoyPicks } from './HoyPicks';
@@ -33,16 +34,6 @@ export type HoyScreenProps = {
   area?: Filter;
 };
 
-/** A section header with either its rows or one quiet line. */
-function Section({ header, empty, rows }: { header: string; empty: ReactNode; rows: ReactNode[] }) {
-  if (rows.length > 0) return <InsetList header={header}>{rows}</InsetList>;
-  return (
-    <section className="ui-inset-list">
-      <h2 className="ui-inset-list__header">{header}</h2>
-      <div className="app-hoy__empty">{empty}</div>
-    </section>
-  );
-}
 
 function dateWhen(d: DigestDate, today: string): string {
   const day = d.daysUntil <= 1 ? formatDay(d.date, today) : `En ${d.daysUntil} días · ${formatDay(d.date, today)}`;
@@ -68,6 +59,7 @@ function dateRow(d: DigestDate, today: string) {
 export function HoyScreen({ digest, headline, tz, vapidPublicKey, paraHoy = [], picks = EMPTY_PICKS, area = 'todo' }: HoyScreenProps) {
   const today = digest.date;
   const longDate = formatLongDate(madridToUtc(today, '12:00', tz), tz);
+  const quiet = quietLine({ noDates: digest.dates.length === 0, inboxClear: digest.unclassified === 0 });
 
   return (
     <LargeTitle title="Hoy">
@@ -103,19 +95,15 @@ export function HoyScreen({ digest, headline, tz, vapidPublicKey, paraHoy = [], 
         tz={tz}
       />
 
-      <Section
-        header="Próximas fechas"
-        rows={digest.dates.map((d) => dateRow(d, today))}
-        empty="Ninguna fecha especial en las próximas dos semanas."
-      />
+      {digest.dates.length > 0 && <InsetList header="Próximas fechas">{digest.dates.map((d) => dateRow(d, today))}</InsetList>}
 
-      {digest.unclassified > 0 ? (
+      {digest.unclassified > 0 && (
         <InsetList>
           <Row href="/sin-clasificar" title={`${digest.unclassified} por revisar en la Bandeja`} />
         </InsetList>
-      ) : (
-        <p className="app-hoy__empty app-hoy__empty--solo">Todo clasificado.</p>
       )}
+
+      {quiet && <p className="app-hoy__empty app-hoy__empty--solo">{quiet}</p>}
 
       {vapidPublicKey && <PushButton publicKey={vapidPublicKey} />}
     </LargeTitle>

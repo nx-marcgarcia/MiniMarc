@@ -2,6 +2,13 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2: pulido (sin migraciones)
+
+- **La IA de la captura propone los tipos nuevos:** candidaturas (empresa y puesto), decisiones, documentos (con su vencimiento) y lugares (tipo, ciudad y quién te lo recomendó, sin crear una persona).
+- **Telegram con las mismas respuestas que «Para hoy»:** lo olvidado trae **Más adelante**, **Ya no me interesa** y **No me recuerdes**; las tareas, **En espera**. Se guardan como «posponer», así que no hace falta migración.
+- **Hoy más limpio:** lo que no tiene nada que enseñar se dice en una frase al final («Sin fechas especiales en dos semanas y la Bandeja al día.») en lugar de cabeceras con una línea vacía.
+- **Más ancho en pantallas grandes:** desde 1280 px la columna pasa de 720 a 880 px.
+
 ## v2: Decisiones, Documentos y Lugares (bloque 6)
 
 Sin migraciones.
