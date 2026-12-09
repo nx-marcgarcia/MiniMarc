@@ -51,6 +51,8 @@ export interface ExportData {
   relations: ItemRelation[];
   settings: ExportSettings | null;
   apiTokens: ExportToken[];
+  /** «Copia completa» only: each photo's image (storage path → base64), so the copy restores them. */
+  photoFiles?: Record<string, { mimeType: string; data: string }>;
 }
 
 /** CSV column order: stable, one per Item field. */
@@ -144,6 +146,7 @@ function clean(data: ExportData): ExportData {
     relations: (data.relations ?? []).map(({ id, aId, bId, createdAt }) => ({ id, aId, bId, createdAt })),
     settings: data.settings && { digestHour: data.settings.digestHour, tz: data.settings.tz, weeklyDigest: data.settings.weeklyDigest },
     apiTokens: data.apiTokens.map(({ name, createdAt, revokedAt }) => ({ name, createdAt, revokedAt })),
+    ...(data.photoFiles && { photoFiles: data.photoFiles }),
   };
 }
 
@@ -154,8 +157,8 @@ export function serializeExport(data: ExportData, fmt: ExportFormat): string {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-export function exportFilename(day: string, fmt: ExportFormat): string {
-  return `agente-personal-${day}.${fmt}`;
+export function exportFilename(day: string, fmt: ExportFormat, full = false): string {
+  return `mi-cerebro-${day}${full ? '-completa' : ''}.${fmt}`;
 }
 
 export interface CollectDeps {

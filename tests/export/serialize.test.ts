@@ -171,8 +171,9 @@ describe('serializeExport csv', () => {
 
 describe('exportFilename', () => {
   it('agente-personal-YYYY-MM-DD con la extensión', () => {
-    expect(exportFilename('2026-10-22', 'json')).toBe('agente-personal-2026-10-22.json');
-    expect(exportFilename('2026-10-22', 'csv')).toBe('agente-personal-2026-10-22.csv');
+    expect(exportFilename('2026-10-22', 'json')).toBe('mi-cerebro-2026-10-22.json');
+    expect(exportFilename('2026-10-22', 'csv')).toBe('mi-cerebro-2026-10-22.csv');
+    expect(exportFilename('2026-10-22', 'json', true)).toBe('mi-cerebro-2026-10-22-completa.json');
   });
 });
 

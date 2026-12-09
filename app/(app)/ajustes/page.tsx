@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { AvisosSection } from '@/components/ajustes/AvisosSection';
 import { DigestSection } from '@/components/ajustes/DigestSection';
 import { ExportSection } from '@/components/ajustes/ExportSection';
+import { RestoreSection } from '@/components/ajustes/RestoreSection';
 import { SignOutButton } from '@/components/ajustes/SignOutButton';
 import { TokensSection } from '@/components/ajustes/TokensSection';
 import { WeeklySection } from '@/components/ajustes/WeeklySection';
@@ -68,6 +69,7 @@ export default function AjustesPage() {
       </Suspense>
 
       <ExportSection />
+      <RestoreSection />
 
       <InsetList header="Cuenta">
         <Suspense fallback={<Row title="Correo" />}>

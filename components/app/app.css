@@ -2887,3 +2887,35 @@ a.app-enlace__title:focus-visible {
   white-space: normal;
   font-size: 15px;
 }
+
+/* Ajustes → «Restaurar una copia». */
+.app-restore__pick {
+  cursor: pointer;
+}
+
+.app-restore {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.app-restore p {
+  margin: 0;
+}
+
+.app-restore__list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--label-secondary);
+}
+
+.app-restore__ok {
+  color: var(--accent);
+}
+
+.app-restore__warn {
+  color: var(--label-secondary);
+}

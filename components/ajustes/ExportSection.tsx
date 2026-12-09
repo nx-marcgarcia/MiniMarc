@@ -1,7 +1,8 @@
 import { InsetList } from '@/components/ui';
 
 const FORMATS = [
-  { fmt: 'json', title: 'Exportar todo (JSON)', subtitle: 'Elementos, papelera, personas, fechas, fotos y ajustes.' },
+  { fmt: 'full', title: 'Copia completa (con fotos)', subtitle: 'Todo, con las fotos dentro. Es la que sirve para restaurar.' },
+  { fmt: 'json', title: 'Exportar todo (JSON)', subtitle: 'Elementos, papelera, personas, fechas y ajustes; las fotos solo como referencia.' },
   { fmt: 'csv', title: 'Exportar elementos (CSV)', subtitle: 'Para abrir en Numbers o Excel.' },
 ] as const;
 
