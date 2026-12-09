@@ -17,6 +17,7 @@ import { createGeminiEmbedder, createGeminiProvider } from '@/lib/ai/gemini';
 import { createSupabaseBackend } from '@/lib/db/backend';
 import { createSupabaseEmbeddingStore } from '@/lib/db/embeddings';
 import { createSupabaseProjectsRepo } from '@/lib/db/projects';
+import { createSupabaseRelationsRepo } from '@/lib/db/relations';
 import { brainUpkeep } from '@/lib/semantic/upkeep';
 import { sendPush } from '@/lib/push/send';
 import { deliverBriefing, runResurfacing, type ResurfaceDeps } from '@/lib/resurfacing/run';
@@ -54,6 +55,7 @@ export async function morningRun(now = new Date()): Promise<MorningResult | { sk
     appUrl: appUrlFromEnv(process.env),
     subscriptions,
     sendPush: (sub, payload) => sendPush(sub, payload),
+    relations: () => createSupabaseRelationsRepo(admin, { userId }).listAll(),
   });
   return runMorning({
     now,

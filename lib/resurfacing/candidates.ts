@@ -92,7 +92,13 @@ export interface CandidateInput {
   upcoming: UpcomingDate[];
   /** Notices sent in the last days (older ones are ignored). */
   sent: ResurfacingEvent[];
+  /** Pairs of related items (0015); absent or empty before it. */
+  relations?: { aId: string; bId: string }[];
 }
+
+/** Something forgotten whose company moved this week comes back with that reason, a bit earlier. */
+export const RELATED_ACTIVE_DAYS = 7;
+const FORGOTTEN_KINDS: readonly CandidateKind[] = ['idea_olvidada', 'enlace_olvidado', 'libro_pendiente', 'tarea_aplazada'];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
@@ -182,6 +188,28 @@ export function findCandidates(input: CandidateInput): Candidate[] {
     if (!o.needsGift) continue;
     const u = o.upcoming;
     add('regalo_sin_comprar', `date:${u.person.id}:${u.date}`, null, `Regalo para ${u.person.name}`, `${u.label} ${countdown(u.daysUntil)} · sin regalo comprado`, u.date, `/personas/${u.person.id}`);
+  }
+
+  // Context: a forgotten item that goes with something moved this week (a relation, or its project).
+  const byId = new Map(input.items.map((i) => [i.id, i]));
+  const active = (i: Item | undefined): i is Item =>
+    i !== undefined && i.area !== 'trabajo' && !i.deletedAt && isOpen(i) && ageDays(i.updatedAt, now) < RELATED_ACTIVE_DAYS;
+  const partners = new Map<string, string[]>();
+  for (const r of input.relations ?? []) {
+    partners.set(r.aId, [...(partners.get(r.aId) ?? []), r.bId]);
+    partners.set(r.bId, [...(partners.get(r.bId) ?? []), r.aId]);
+  }
+  for (const c of out) {
+    if (!c.itemId || !FORGOTTEN_KINDS.includes(c.kind)) continue;
+    const item = byId.get(c.itemId);
+    if (!item) continue;
+    const related = (partners.get(item.id) ?? []).map((id) => byId.get(id)).find(active);
+    const sameProject = item.projectId ? input.items.find((i) => i.id !== item.id && i.projectId === item.projectId && active(i)) : undefined;
+    const company = related ?? sameProject;
+    if (!company) continue;
+    c.detail = related ? `Va con «${related.title}», que has movido esta semana. ¿Es buen momento?` : `Su proyecto se ha movido esta semana (${company.title}). ¿Es buen momento?`;
+    // Ahead of the other forgotten things, never ahead of anything urgent.
+    c.rank -= 0.5;
   }
 
   out.sort((a, b) => a.rank - b.rank || Date.parse(a.since) - Date.parse(b.since));

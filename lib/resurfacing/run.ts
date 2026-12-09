@@ -40,7 +40,11 @@ export interface ResurfaceDeps {
   appUrl: string;
   subscriptions: () => Promise<PushSub[]>;
   sendPush: (sub: PushSub, payload: PushPayload) => Promise<void>;
+  /** Related pairs (0015), for the notices' context; absent = none. */
+  relations?: () => Promise<{ aId: string; bId: string }[]>;
 }
+
+const relationsOf = (deps: ResurfaceDeps) => (deps.relations ? deps.relations().catch(() => []) : Promise.resolve([]));
 
 export interface ResurfaceResult {
   /** Exact-time notices sent in this run. */
@@ -140,7 +144,7 @@ export async function runResurfacing(deps: ResurfaceDeps): Promise<ResurfaceResu
 
   const today = madridDateTime(deps.now, tz).date;
   const upcoming = await deps.people.upcomingDates(today, DATE_WINDOW_DAYS);
-  const pick = pickCandidate(findCandidates({ now: deps.now, tz, items, upcoming, sent: await recentEvents(deps) }), recentKinds(sent));
+  const pick = pickCandidate(findCandidates({ now: deps.now, tz, items, upcoming, sent: await recentEvents(deps), relations: await relationsOf(deps) }), recentKinds(sent));
   if (!pick) {
     result.reminder = 'nothing';
     return result;
@@ -158,8 +162,8 @@ export async function deliverBriefing(deps: ResurfaceDeps, digest: Digest): Prom
     const s = await deps.settings.get();
     if (!s.notifyTelegram || !deps.telegram) return { rescued: false };
     const today = madridDateTime(deps.now, s.tz).date;
-    const [items, upcoming, sent] = await Promise.all([deps.items.listItems(), deps.people.upcomingDates(today, DATE_WINDOW_DAYS), recentEvents(deps)]);
-    const all = findCandidates({ now: deps.now, tz: s.tz, items, upcoming, sent });
+    const [items, upcoming, sent, relations] = await Promise.all([deps.items.listItems(), deps.people.upcomingDates(today, DATE_WINDOW_DAYS), recentEvents(deps), relationsOf(deps)]);
+    const all = findCandidates({ now: deps.now, tz: s.tz, items, upcoming, sent, relations });
     // Something forgotten beats a repeat of what the day's lines already say.
     const rescued = pickCandidate(all.filter((c) => !c.urgent), recentKinds(sent)) ?? null;
     const lines = briefingLines(digest, rescued);

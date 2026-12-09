@@ -48,6 +48,7 @@ import { DEFAULT_TZ, toMadrid } from '@/lib/time';
 import { tagUserData } from './server';
 import { collectionItems, groupCollection } from '@/lib/collections';
 import { createSupabaseCollectionsRepo } from '@/lib/db/collections';
+import { createSupabaseRelationsRepo } from '@/lib/db/relations';
 import { createSupabaseSearch } from '@/lib/search/supabase';
 
 // ---------- Item lists ----------
@@ -365,12 +366,13 @@ export async function readParaHoy() {
   tagUserData(user.id, ['items', 'people']);
   const now = new Date();
   const today = toMadrid(now, settings.tz).date;
-  const [items, upcoming] = await Promise.all([
+  const [items, upcoming, relations] = await Promise.all([
     createSupabaseItemsRepo(client).listItems(),
     createSupabasePeopleRepo(client).upcomingDates(today, DATE_WINDOW_DAYS),
+    createSupabaseRelationsRepo(client).listAll().catch(() => []),
   ]);
   // `sent: []`: the block shows what is pending, also what a Telegram notice already mentioned.
-  return pickForToday(findCandidates({ now, tz: settings.tz, items, upcoming, sent: [] }));
+  return pickForToday(findCandidates({ now, tz: settings.tz, items, upcoming, sent: [], relations }));
 }
 
 /** Hoy's "elegir" blocks: the day's priority, the short tasks and the list to choose from (the area filter applies to the last two). */

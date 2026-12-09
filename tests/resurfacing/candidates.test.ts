@@ -218,3 +218,27 @@ describe('pickCandidate: mezcla tipos', () => {
     expect(pickCandidate([], [])).toBeNull();
   });
 });
+
+describe('avisos por relación', () => {
+  const recent = (days: number) => ago(days);
+
+  it('algo olvidado que va con algo movido esta semana lo dice y pasa delante de lo demás olvidado', () => {
+    const vieja = idea('vieja', { title: 'Blog de viajes' });
+    const otra = idea('otra', { title: 'Huerto', updatedAt: ago(200) });
+    const enlace = makeItem({ id: 'link', type: 'enlace', title: 'Cómo escribir', status: 'por_ver', area: null, createdAt: ago(10), updatedAt: recent(2) });
+    const cs = find({ items: [otra, vieja, enlace], relations: [{ aId: 'link', bId: 'vieja' }] });
+    const v = cs.find((c) => c.itemId === 'vieja')!;
+    expect(v.detail).toBe('Va con «Cómo escribir», que has movido esta semana. ¿Es buen momento?');
+    expect(cs.findIndex((c) => c.itemId === 'vieja')).toBeLessThan(cs.findIndex((c) => c.itemId === 'otra'));
+    expect(v.urgent).toBe(false);
+  });
+
+  it('también por su proyecto; nunca por algo de Trabajo', () => {
+    const vieja = idea('vieja', { projectId: 'p1' });
+    const movida = tarea('t1', { projectId: 'p1', updatedAt: ago(1) });
+    expect(find({ items: [vieja, movida] }).find((c) => c.itemId === 'vieja')?.detail).toMatch(/^Su proyecto se ha movido esta semana \(Tarea t1\)/);
+    const deTrabajo = tarea('t2', { area: 'trabajo', updatedAt: ago(1) });
+    const sola = idea('sola');
+    expect(find({ items: [sola, deTrabajo], relations: [{ aId: 'sola', bId: 't2' }] }).find((c) => c.itemId === 'sola')?.detail).toMatch(/parada/);
+  });
+});
