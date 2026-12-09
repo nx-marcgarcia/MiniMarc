@@ -2944,3 +2944,30 @@ a.app-enlace__title:focus-visible {
     max-width: 880px;
   }
 }
+
+/* Hoy → «Planificar mi día». */
+.app-plan {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 0 calc(var(--gutter) + 16px) 16px;
+}
+
+.app-plan__note {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: 15px;
+}
+
+.app-plan__row input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.app-plan__actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+}

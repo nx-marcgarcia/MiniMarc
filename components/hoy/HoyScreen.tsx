@@ -17,6 +17,7 @@ import { DayTimeline } from './DayTimeline';
 import { ReviewReminder } from '@/components/revision/ReviewReminder';
 import { HoyPicks } from './HoyPicks';
 import { ParaHoy } from './ParaHoy';
+import { PlanDay } from './PlanDay';
 import { PushButton } from './PushButton';
 
 export type HoyScreenProps = {
@@ -73,6 +74,7 @@ export function HoyScreen({ digest, headline, tz, vapidPublicKey, paraHoy = [], 
       <ReviewReminder tz={tz} />
       <ParaHoy candidates={paraHoy} />
       <HoyPicks picks={picks} today={today} />
+      <PlanDay area={area} />
 
       {digest.calendarError && (
         <p className="app-hoy__empty app-hoy__empty--solo" role="status">

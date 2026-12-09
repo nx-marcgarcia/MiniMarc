@@ -8,6 +8,7 @@ Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la
 - **Telegram con las mismas respuestas que «Para hoy»:** lo olvidado trae **Más adelante**, **Ya no me interesa** y **No me recuerdes**; las tareas, **En espera**. Se guardan como «posponer», así que no hace falta migración.
 - **Hoy más limpio:** lo que no tiene nada que enseñar se dice en una frase al final («Sin fechas especiales en dos semanas y la Bandeja al día.») en lugar de cabeceras con una línea vacía.
 - **Más ancho en pantallas grandes:** desde 1280 px la columna pasa de 720 a 880 px.
+- **Planificar mi día** (Hoy), **sin IA**: coloca tus tareas pendientes en los huecos libres de hoy (sin tus citas ni las tareas con hora, con 10 minutos de respiro), lo más urgente primero (fecha límite pasada, atrasadas, tu prioridad, límite en 3 días…), con su duración o 30 minutos. Quitas las que no quieras y **Poner en mi día** les da hoy a su hora (y van al calendario «Tareas»). Respeta el filtro Personal/Trabajo.
 
 ## v2: Decisiones, Documentos y Lugares (bloque 6)
 
