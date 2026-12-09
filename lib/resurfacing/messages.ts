@@ -19,6 +19,8 @@ export const KIND_LABELS: Record<CandidateKind, string> = {
   libro_pendiente: 'Libro por leer',
   seguimiento: 'Seguimiento',
   candidatura: 'Candidatura',
+  vencimiento: 'Vencimiento',
+  decision: 'Revisar decisión',
   tarea_aplazada: 'Aplazada',
   con_hora: 'Ahora',
 };

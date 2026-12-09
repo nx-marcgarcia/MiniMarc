@@ -47,8 +47,28 @@ async function find(deps: ActDeps, id: string): Promise<Item> {
   return item;
 }
 
+/** "2026-12-31" → "2027-12-31" (29 Feb → 28 Feb). */
+function addYear(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const last = new Date(Date.UTC(y + 1, m, 0)).getUTCDate();
+  return `${y + 1}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
 async function done(deps: ActDeps, item: Item): Promise<string> {
   if (!isOpen(item)) return 'Ya estaba cerrado';
+  // A document's «Hecho» is «renovado»: due a year later (change it in its sheet if not).
+  if (item.type === 'documento' && typeof item.data.expiresOn === 'string') {
+    const next = addYear(item.data.expiresOn);
+    await deps.items.updateItem(item.id, { data: { ...item.data, expiresOn: next } });
+    return `Renovado: vence el ${next.split('-').reverse().join('/')}`;
+  }
+  // A decision's «Hecho» is «revisada»: no more review date.
+  if (item.type === 'decision') {
+    const { reviewOn: _done, ...rest } = item.data;
+    void _done;
+    await deps.items.updateItem(item.id, { data: rest });
+    return 'Revisada ✓';
+  }
   // An application's «Hecho» is the follow-up done, not the application closed: next one in 10 days.
   if (item.type === 'candidatura') {
     const today = madridDateTime(deps.now(), deps.tz).date;

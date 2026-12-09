@@ -2919,3 +2919,21 @@ a.app-enlace__title:focus-visible {
 .app-restore__warn {
   color: var(--label-secondary);
 }
+
+/* A field with a multi-line value: label above, text below (Decisiones). */
+.app-field--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 16px 6px;
+}
+
+.app-field--stack > span {
+  color: var(--label-secondary);
+  font-size: 13px;
+}
+
+.app-field--stack textarea {
+  width: 100%;
+  resize: vertical;
+}

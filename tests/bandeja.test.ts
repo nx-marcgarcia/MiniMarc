@@ -64,7 +64,8 @@ describe('processKey: los atajos del modo procesar', () => {
     expect(k('6')).toEqual({ kind: 'type', type: 'enlace' });
     expect(k('7')).toEqual({ kind: 'type', type: 'nota' });
     expect(k('8')).toEqual({ kind: 'type', type: 'candidatura' });
-    expect(k('9')).toBeNull();
+    expect(k('9')).toEqual({ kind: 'type', type: 'decision' });
+    expect(k('0')).toBeNull();
     expect(k('0')).toBeNull();
   });
 

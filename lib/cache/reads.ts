@@ -181,7 +181,7 @@ export async function readListCounts() {
   cacheLife('userData');
   const { userId, deps } = await sessionDeps();
   tagUserData(userId, ['items']);
-  const [ideas, notas, compras, regalos, libros, enlaces, candidaturas] = await Promise.all([
+  const [ideas, notas, compras, regalos, libros, enlaces, candidaturas, decisiones, documentos, lugares] = await Promise.all([
     listByType(deps, 'idea'),
     listByType(deps, 'nota'),
     listByType(deps, 'compra'),
@@ -189,6 +189,9 @@ export async function readListCounts() {
     listLibros(deps),
     listByType(deps, 'enlace'),
     listByType(deps, 'candidatura'),
+    listByType(deps, 'decision'),
+    listByType(deps, 'documento'),
+    listByType(deps, 'lugar'),
   ]);
   return {
     ideas: ideas.length,
@@ -197,6 +200,9 @@ export async function readListCounts() {
     compras: compras.length,
     regalos: regalos.length,
     candidaturas: candidaturas.length,
+    decisiones: decisiones.length,
+    documentos: documentos.length,
+    lugares: lugares.length,
     // Books still to read or being read; the read ones are a record, not a to-do.
     libros: libros.filter((b) => b.readingState !== 'leido').length,
   };
@@ -437,4 +443,14 @@ export async function readColeccion(id: string) {
   const items = await collectionItems({ search: createSupabaseSearch(client), items: deps.items }, collection);
   const [people, photos] = await Promise.all([deps.people.listPeople(), loadPhotoMap(items)]);
   return { collection, view: groupCollection(items), people, photos, today: madridToday() };
+}
+
+/** Decisiones, Documentos, Lugares: every one of the type that is not archived, closed ones too. */
+export async function readTypeAll(type: ItemType) {
+  'use cache: private';
+  cacheLife('userData');
+  const { userId, deps } = await sessionDeps();
+  tagUserData(userId, ['items']);
+  const items = await deps.items.listItems({ type, archived: false, needsReview: false });
+  return { items, photos: await loadPhotoMap(items), today: madridToday() };
 }

@@ -15,7 +15,7 @@ import {
 
 describe('registro de tipos', () => {
   it('incluye los tipos de siempre, enlace, nota y candidatura', () => {
-    expect([...ITEM_TYPE_IDS].sort()).toEqual(['candidatura', 'compra', 'enlace', 'idea', 'libro', 'nota', 'regalo', 'tarea']);
+    expect([...ITEM_TYPE_IDS].sort()).toEqual(['candidatura', 'compra', 'decision', 'documento', 'enlace', 'idea', 'libro', 'lugar', 'nota', 'regalo', 'tarea']);
   });
 
   it.each(ITEM_TYPE_IDS)('%s tiene nombre, icono, estados coherentes y vista por defecto', (id) => {

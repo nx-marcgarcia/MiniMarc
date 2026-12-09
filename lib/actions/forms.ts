@@ -114,6 +114,24 @@ const DATA_FIELDS: Partial<Record<ItemType, FieldSpec[]>> = {
     { key: 'potential', kind: 'int', error: 'El potencial va de 1 a 5.' },
     { key: 'nextStep', kind: 'text' },
   ],
+  decision: [
+    { key: 'options', kind: 'text' },
+    { key: 'reason', kind: 'text' },
+    { key: 'decidedOn', kind: 'text', error: 'La fecha de la decisión no es válida.' },
+    { key: 'reviewOn', kind: 'text', error: 'La fecha para revisarla no es válida.' },
+  ],
+  documento: [
+    { key: 'kind', kind: 'text', error: 'El tipo de documento no es válido.' },
+    { key: 'reference', kind: 'text' },
+    { key: 'issuer', kind: 'text' },
+    { key: 'expiresOn', kind: 'text', error: 'La fecha de vencimiento no es válida.' },
+  ],
+  lugar: [
+    { key: 'category', kind: 'text' },
+    { key: 'city', kind: 'text' },
+    { key: 'recommendedBy', kind: 'text' },
+    { key: 'rating', kind: 'int', error: 'La valoración va de 1 a 5.' },
+  ],
   candidatura: [
     { key: 'company', kind: 'text' },
     { key: 'role', kind: 'text' },
@@ -210,6 +228,12 @@ export function editPatchFromForm(
     const data = patch.data ?? opts.item.data;
     const next = withAppliedOn(data, status, madridToday());
     if (next !== data) patch.data = next;
+  }
+  // Decisión: taking it without a date notes today.
+  if (opts.item && opts.item.type === 'decision' && opts.type === 'decision') {
+    const status = patch.status ?? opts.item.status;
+    const data = patch.data ?? opts.item.data;
+    if (status === 'tomada' && !data.decidedOn) patch.data = { ...data, decidedOn: madridToday() };
   }
   // The "Proyecto" select is only there once 0014 is applied: without it, the project is not touched.
   if (fd.has('projectId')) {

@@ -334,3 +334,33 @@ export function MoveIcon() {
     </svg>
   );
 }
+
+/** Decisiones: a balance. */
+export function ScaleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...line}>
+      <path d="M12 4v16M7.5 20h9M5 7h14" />
+      <path d="M7 7l-3 6.2a3 3 0 0 0 6 0zM17 7l-3 6.2a3 3 0 0 0 6 0z" />
+    </svg>
+  );
+}
+
+/** Documentos: a page with a folded corner. */
+export function DocIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...line}>
+      <path d="M6.5 3.8h7.6l4.4 4.4v11a1.6 1.6 0 0 1-1.6 1.6H6.5a1.6 1.6 0 0 1-1.6-1.6V5.4a1.6 1.6 0 0 1 1.6-1.6z" />
+      <path d="M14 3.9v4.4h4.4M8.5 12.5h7M8.5 16h5" />
+    </svg>
+  );
+}
+
+/** Lugares: a map pin. */
+export function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...line}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </svg>
+  );
+}

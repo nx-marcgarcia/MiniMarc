@@ -4,6 +4,9 @@ import { Glass, LinkPending, TabBar, type TabBarItem } from '@/components/ui';
 import {
   BagIcon,
   BriefcaseIcon,
+  DocIcon,
+  PinIcon,
+  ScaleIcon,
   BookIcon,
   CaptureIcon,
   FolderIcon,
@@ -72,6 +75,14 @@ const SIDEBAR: { header?: string; links: SidebarLink[] }[] = [
     links: [
       { key: 'ideas', label: 'Ideas', href: '/ideas', icon: <IdeaIcon /> },
       { key: 'notas', label: 'Notas', href: '/notas', icon: <NoteIcon /> },
+      { key: 'decisiones', label: 'Decisiones', href: '/decisiones', icon: <ScaleIcon /> },
+    ],
+  },
+  {
+    header: 'Para guardar',
+    links: [
+      { key: 'documentos', label: 'Documentos', href: '/documentos', icon: <DocIcon /> },
+      { key: 'lugares', label: 'Lugares', href: '/lugares', icon: <PinIcon /> },
     ],
   },
   {

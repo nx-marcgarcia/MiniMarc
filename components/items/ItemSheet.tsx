@@ -43,6 +43,9 @@ const TYPE_OPTIONS: { value: ItemType; label: string }[] = [
   { value: 'enlace', label: 'Enlaces' },
   { value: 'nota', label: 'Notas' },
   { value: 'candidatura', label: 'Candidaturas' },
+  { value: 'decision', label: 'Decisiones' },
+  { value: 'documento', label: 'Documentos' },
+  { value: 'lugar', label: 'Lugares' },
 ];
 
 /** An own field of the item as the input's default value ("" when it has none). */
@@ -381,6 +384,85 @@ function ItemForm(props: ItemFormProps) {
           <label className="app-field">
             <span>Siguiente paso</span>
             <input className="app-input" name="nextStep" autoComplete="off" defaultValue={own(item, 'nextStep')} />
+          </label>
+        </InsetList>
+      )}
+
+      {type === 'decision' && (
+        <InsetList footer="El día de «Revisar el» te avisa para volver a pensarla. Al marcarla «Tomada» se apunta el día.">
+          <label className="app-field app-field--stack">
+            <span>Alternativas</span>
+            <textarea className="app-input" name="options" rows={2} placeholder="Qué opciones había" defaultValue={own(item, 'options')} />
+          </label>
+          <label className="app-field app-field--stack">
+            <span>Motivo</span>
+            <textarea className="app-input" name="reason" rows={2} placeholder="Por qué elegiste esto" defaultValue={own(item, 'reason')} />
+          </label>
+          <label className="app-field">
+            <span>Decidida el</span>
+            <input className="app-input" type="date" name="decidedOn" defaultValue={own(item, 'decidedOn')} />
+          </label>
+          <label className="app-field">
+            <span>Revisar el</span>
+            <input className="app-input" type="date" name="reviewOn" defaultValue={own(item, 'reviewOn')} />
+          </label>
+        </InsetList>
+      )}
+
+      {type === 'documento' && (
+        <InsetList footer="Un mes antes de que venza te avisa. Las fotos del documento se leen solas para poder buscarlas.">
+          <label className="app-field">
+            <span>Tipo</span>
+            <select className="app-input" name="kind" defaultValue={own(item, 'kind')}>
+              <option value="">Sin indicar</option>
+              <option value="factura">Factura</option>
+              <option value="garantia">Garantía</option>
+              <option value="contrato">Contrato</option>
+              <option value="seguro">Seguro</option>
+              <option value="identidad">DNI, pasaporte, carné…</option>
+              <option value="suscripcion">Suscripción</option>
+              <option value="otro">Otro</option>
+            </select>
+          </label>
+          <label className="app-field">
+            <span>Vence el</span>
+            <input className="app-input" type="date" name="expiresOn" defaultValue={own(item, 'expiresOn')} />
+          </label>
+          <label className="app-field">
+            <span>Número</span>
+            <input className="app-input" name="reference" placeholder="Póliza, contrato…" autoComplete="off" defaultValue={own(item, 'reference')} />
+          </label>
+          <label className="app-field">
+            <span>Emisor</span>
+            <input className="app-input" name="issuer" placeholder="Aseguradora, tienda, organismo" autoComplete="off" defaultValue={own(item, 'issuer')} />
+          </label>
+        </InsetList>
+      )}
+
+      {type === 'lugar' && (
+        <InsetList footer="Pega el enlace de Google Maps en las notas y queda como su enlace.">
+          <label className="app-field">
+            <span>Tipo</span>
+            <input className="app-input" name="category" placeholder="Restaurante, bar, museo, escapada…" autoComplete="off" defaultValue={own(item, 'category')} />
+          </label>
+          <label className="app-field">
+            <span>Ciudad</span>
+            <input className="app-input" name="city" autoComplete="off" defaultValue={own(item, 'city')} />
+          </label>
+          <label className="app-field">
+            <span>Me lo recomendó</span>
+            <input className="app-input" name="recommendedBy" autoComplete="off" defaultValue={own(item, 'recommendedBy')} />
+          </label>
+          <label className="app-field">
+            <span>Valoración</span>
+            <select className="app-input" name="rating" defaultValue={own(item, 'rating')}>
+              <option value="">Sin valorar</option>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  {'★'.repeat(n)}
+                </option>
+              ))}
+            </select>
           </label>
         </InsetList>
       )}

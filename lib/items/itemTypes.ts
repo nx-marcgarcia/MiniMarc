@@ -206,6 +206,65 @@ export const ITEM_TYPES = {
     hasCheck: false,
     defaultView: 'list',
   },
+  decision: {
+    label: 'Decisión',
+    plural: 'Decisiones',
+    icon: 'scale',
+    fields: z.strictObject({
+      /** Las alternativas que se pesaron. */
+      options: text.optional(),
+      /** Por qué se eligió lo que se eligió. */
+      reason: text.optional(),
+      /** "YYYY-MM-DD": cuándo se decidió (lo pone la app al pasarla a «Tomada» si falta). */
+      decidedOn: date.optional(),
+      /** "YYYY-MM-DD": cuándo volver a pensarla; ese día sale un aviso. */
+      reviewOn: date.optional(),
+    }),
+    states: states(['por_decidir', 'Por decidir'], ['tomada', 'Tomada'], ['descartada', 'Descartada']),
+    initialState: 'por_decidir',
+    doneStates: ['descartada'],
+    completeState: 'tomada',
+    hasCheck: false,
+    defaultView: 'list',
+  },
+  documento: {
+    label: 'Documento',
+    plural: 'Documentos',
+    icon: 'doc',
+    fields: z.strictObject({
+      kind: z.enum(['factura', 'garantia', 'contrato', 'seguro', 'identidad', 'suscripcion', 'otro']).optional(),
+      /** Número de póliza, de contrato, de documento… */
+      reference: text.optional(),
+      /** Quién lo emite: aseguradora, tienda, organismo. */
+      issuer: text.optional(),
+      /** "YYYY-MM-DD": cuándo vence o hay que renovarlo; un mes antes sale un aviso. */
+      expiresOn: date.optional(),
+    }),
+    states: states(['vigente', 'Vigente'], ['caducado', 'Caducado']),
+    initialState: 'vigente',
+    doneStates: ['caducado'],
+    completeState: 'caducado',
+    hasCheck: false,
+    defaultView: 'list',
+  },
+  lugar: {
+    label: 'Lugar',
+    plural: 'Lugares',
+    icon: 'pin',
+    fields: z.strictObject({
+      /** Restaurante, bar, museo, escapada… libre. */
+      category: text.optional(),
+      city: text.optional(),
+      recommendedBy: text.optional(),
+      rating: rating.optional(),
+    }),
+    states: states(['por_ir', 'Por ir'], ['visitado', 'Visitado']),
+    initialState: 'por_ir',
+    doneStates: ['visitado'],
+    completeState: 'visitado',
+    hasCheck: false,
+    defaultView: 'list',
+  },
 } as const satisfies Record<string, ItemTypeDef>;
 
 export type ItemTypeId = keyof typeof ITEM_TYPES;

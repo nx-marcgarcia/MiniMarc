@@ -2,6 +2,15 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2: Decisiones, Documentos y Lugares (bloque 6)
+
+Sin migraciones.
+
+- **Decisiones** (`/decisiones`, en «Para pensar»): qué decidiste, las alternativas, el motivo, cuándo y cuándo revisarla. Estados: Por decidir, Tomada (se apunta el día) y Descartada. El día de revisarla sale el aviso **Revisar decisión** con el motivo; su **Hecho** es «revisada».
+- **Documentos** (`/documentos`, en «Para guardar»): facturas, garantías, contratos, seguros, documentos de identidad y suscripciones, con número, emisor y vencimiento; lo que vence antes, primero. Aviso **Vencimiento** un mes antes (y hasta una semana después); su **Hecho** es «renovado»: vence un año más tarde. Las fotos del documento se leen solas para poder buscarlas por su texto.
+- **Lugares** (`/lugares`, en «Para guardar»): restaurantes, bares y sitios por ir, con tipo, ciudad, quién te lo recomendó y valoración; los visitados se quedan en su sección. El enlace de Maps se pega en las notas.
+- En la Bandeja, la tecla 9 clasifica como decisión. La IA de la captura aún no propone estos tipos: se crean con «+ Añadir» o «Mover a».
+
 ## v2: colecciones, historial y copias que se restauran
 
 **Migraciones `0018_colecciones.sql` y `0019_historial.sql`** (las aplicas tú en el SQL Editor; sin ellas todo funciona y esas partes no aparecen).

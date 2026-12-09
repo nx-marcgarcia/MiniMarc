@@ -18,6 +18,7 @@ import { isOpen } from '@/lib/items/itemTypes';
 import { countdown } from '@/lib/people/format';
 import { occasionsWithGifts } from '@/lib/regalos';
 import { appliedOn, companyOf, followUpDate } from '@/lib/candidaturas';
+import { daysToExpiry, EXPIRY_WARN_DAYS, expiresOn, reviewDecisionOn } from '@/lib/tiposNuevos';
 import { deadlineOf, followUpOn, isWaiting, waitingFor, waitingSince } from '@/lib/tareas';
 import { madridDateTime } from '@/lib/time';
 
@@ -34,6 +35,10 @@ export type CandidateKind =
   | 'tarea_aplazada'
   /** A task in espera whose day to look at it again has come. */
   | 'seguimiento'
+  /** A document due within a month, or past due by a week at most. */
+  | 'vencimiento'
+  /** A decision whose day to think it over again has come. */
+  | 'decision'
   /** An application waiting for an answer whose follow-up day has come (lib/candidaturas.ts). */
   | 'candidatura'
   /** A task with an exact time (or a reminder Marc set): goes out at that time, window or not (timed.ts). */
@@ -73,6 +78,8 @@ const RANK: Record<CandidateKind, number> = {
   vence_hoy: 2,
   seguimiento: 2,
   candidatura: 3,
+  vencimiento: 4,
+  decision: 6,
   regalo_sin_comprar: 3,
   garantia: 4,
   compra_urgente: 5,
@@ -124,6 +131,24 @@ export function findCandidates(input: CandidateInput): Candidate[] {
     const subject = `item:${item.id}`;
     const data = item.data;
 
+    if (item.type === 'documento') {
+      const left = daysToExpiry(item, today);
+      const on = expiresOn(item);
+      if (left !== null && on && left <= EXPIRY_WARN_DAYS && left >= -7) {
+        const issuer = typeof data.issuer === 'string' && data.issuer ? ` (${data.issuer})` : '';
+        const detail = left < 0 ? `Venció ${hace(-left)}${issuer}. ¿Lo has renovado?` : left === 0 ? `Vence hoy${issuer}` : `Vence en ${plural(left, 'día', 'días')}${issuer}. ¿Lo renuevas?`;
+        add('vencimiento', subject, item.id, item.title, detail, `${on}T00:00:00.000Z`, itemHref(item), item.snoozeCount);
+      }
+      continue;
+    }
+    if (item.type === 'decision') {
+      const on = reviewDecisionOn(item);
+      if (on && on <= today) {
+        const why = typeof data.reason === 'string' && data.reason ? ` Decidiste: «${data.reason.slice(0, 60)}».` : '';
+        add('decision', subject, item.id, item.title, `Toca revisarla.${why} ¿Sigue valiendo?`, `${on}T00:00:00.000Z`, itemHref(item), item.snoozeCount);
+      }
+      continue;
+    }
     if (item.type === 'candidatura') {
       // Only on its follow-up day: an application is not "forgotten" while it waits for an answer.
       const on = followUpDate(item);

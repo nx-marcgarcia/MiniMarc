@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { ArchiveIcon, AutoIcon, BagIcon, BriefcaseIcon, FolderIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
+import { ArchiveIcon, AutoIcon, BagIcon, BriefcaseIcon, DocIcon, FolderIcon, PinIcon, ScaleIcon, BookIcon, GiftIcon, GlobeIcon, IdeaIcon, NoteIcon, SettingsIcon, WeekIcon } from '@/components/icons';
 import { InsetList, LargeTitle, Row } from '@/components/ui';
 import { readColecciones, readListCounts } from '@/lib/cache/reads';
 import { describeCollection } from '@/lib/collections';
@@ -60,6 +60,11 @@ function Hub({ counts, favorites }: { counts: Counts | null; favorites: Collecti
       <InsetList header="Para pensar">
         <Row href="/ideas" leading={tile(<IdeaIcon />)} title="Ideas" subtitle="De semilla a en marcha" detail={count(counts?.ideas)} />
         <Row href="/notas" leading={tile(<NoteIcon />)} title="Notas" subtitle="Datos y apuntes que quieres guardar" detail={count(counts?.notas)} />
+        <Row href="/decisiones" leading={tile(<ScaleIcon />)} title="Decisiones" subtitle="Qué decidiste y por qué" detail={count(counts?.decisiones)} />
+      </InsetList>
+      <InsetList header="Para guardar">
+        <Row href="/documentos" leading={tile(<DocIcon />)} title="Documentos" subtitle="Facturas, garantías, seguros y vencimientos" detail={count(counts?.documentos)} />
+        <Row href="/lugares" leading={tile(<PinIcon />)} title="Lugares" subtitle="Restaurantes y sitios por ir" detail={count(counts?.lugares)} />
       </InsetList>
       <InsetList>
         <Row href="/preguntar" leading={tile(<AutoIcon />)} title="Pregúntale a mi cerebro" subtitle="Respuestas con lo que tienes guardado" />

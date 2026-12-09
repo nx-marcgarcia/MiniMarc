@@ -8,6 +8,9 @@ const ITEM_HREF: Record<Exclude<ItemType, 'tarea' | 'regalo'>, string> = {
   enlace: '/enlaces',
   nota: '/notas',
   candidatura: '/candidaturas',
+  decision: '/decisiones',
+  documento: '/documentos',
+  lugar: '/lugares',
 };
 
 export function itemHref(item: Pick<Item, 'type' | 'area' | 'personId'>): string {

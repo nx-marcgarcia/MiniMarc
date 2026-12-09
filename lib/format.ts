@@ -68,6 +68,12 @@ export function destinationLabel(
       return 'Notas';
     case 'candidatura':
       return 'Candidaturas';
+    case 'decision':
+      return 'Decisiones';
+    case 'documento':
+      return 'Documentos';
+    case 'lugar':
+      return 'Lugares';
   }
 }
 

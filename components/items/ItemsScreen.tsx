@@ -1,6 +1,7 @@
 'use client';
 
 import { appliedOn, candidaturaSubtitle, followUpDate } from '@/lib/candidaturas';
+import { rowParts } from '@/lib/tiposNuevos';
 import { AddButton } from '@/components/app/AddButton';
 import { useOptimistic, useRef, useState, useTransition, type ReactNode } from 'react';
 import { addItem, deleteItem, moveItem, retrySync, toggleDone, undoDelete } from '@/app/actions/items';
@@ -258,6 +259,7 @@ export function ItemsScreen({
       const chase = followUpDate(item);
       if (chase) parts.push(chase <= today ? 'Toca seguimiento' : `seguimiento ${formatDay(chase, today).toLocaleLowerCase('es')}`);
     }
+    parts.push(...rowParts(item, today, (d) => formatDay(d, today).toLocaleLowerCase('es')));
     if (!parts.length && item.notes) parts.push(item.notes);
     return { subtitle: parts.join(' · ') || undefined, detail };
   }
