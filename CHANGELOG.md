@@ -2,6 +2,16 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## v2: colecciones, historial y copias que se restauran
+
+**Migraciones `0018_colecciones.sql` y `0019_historial.sql`** (las aplicas tú en el SQL Editor; sin ellas todo funciona y esas partes no aparecen).
+
+- **Colecciones guardadas** (`/colecciones`, Biblioteca, ⌘K): una búsqueda con nombre (palabras opcionales, tipos, incluir lo terminado). Se calcula al abrirla. Las **favoritas** salen arriba en la Biblioteca. En Buscar, **Guardar como colección**.
+- **Avisos por relación:** lo olvidado que va con algo que has movido esta semana (por relación o por su proyecto) lo dice («Va con «Cómo escribir», que has movido esta semana. ¿Es buen momento?») y pasa delante de lo demás olvidado, nunca de lo urgente. Nada de Trabajo cuenta.
+- **Historial de cambios** en la hoja de cada elemento («Ver historial de cambios»): qué cambió y cuándo, venga de la web, Siri, la extensión o el cron (lo apunta un trigger). **Volver a antes** deshace ese cambio, también una clasificación equivocada (tipo, estado y campos a la vez); deshacer queda también en el historial. Se guarda 180 días.
+- **Copia completa (con fotos)** en Ajustes → Tus datos: el JSON con las imágenes dentro.
+- **Restaurar una copia** (Ajustes): eliges el archivo, te dice cuántos elementos tiene, cuántos ya están y cuáles faltan (si no falta nada: «La copia está completa»), y solo recupera lo que falta, con su id y su fecha original, sus fotos y sus relaciones. Nunca cambia ni borra lo que ya tienes; se puede repetir sin duplicar. Una persona, proyecto o tienda que ya no existe se queda fuera sin perder el elemento.
+
 ## v2, bloque 6 (empieza): Candidaturas, y la app se llama «Mi cerebro»
 
 Sin migraciones.
