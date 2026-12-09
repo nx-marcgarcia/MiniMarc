@@ -6,18 +6,17 @@ import { resurfaceAct, resurfaceAnswer } from '@/app/actions/resurfacing';
 import { InsetList, Toast, type ToastProps } from '@/components/ui';
 import { settle } from '@/lib/actions/result';
 import type { ResurfaceAction } from '@/lib/db/resurfacing';
-import type { Answer } from '@/lib/resurfacing/actions';
-import type { Candidate, CandidateKind } from '@/lib/resurfacing/candidates';
-import { KIND_LABELS } from '@/lib/resurfacing/messages';
+import type { Answer } from '@/lib/resurfacing/answers';
+import type { Candidate } from '@/lib/resurfacing/candidates';
+import { FORGOTTEN_KINDS, KIND_LABELS, TASK_KINDS } from '@/lib/resurfacing/messages';
 
 type ToastState = NonNullable<ToastProps['toast']>;
 
 const OFFLINE = 'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.';
 
-/** What is merely forgotten: it can wait, or be let go, instead of being put off a week. */
-const FORGOTTEN: CandidateKind[] = ['idea_olvidada', 'enlace_olvidado', 'libro_pendiente', 'tarea_aplazada'];
-/** Tasks can be put in espera (the answer «estoy esperando a alguien»). */
-const TASKS: CandidateKind[] = ['atrasada', 'vence_hoy', 'tarea_aplazada'];
+/** What is merely forgotten can wait or be let go; tasks can be put in espera. The same as Telegram. */
+const FORGOTTEN = FORGOTTEN_KINDS;
+const TASKS = TASK_KINDS;
 
 /**
  * "Para hoy": what the brain would bring back right now (urgent first), with the same buttons the

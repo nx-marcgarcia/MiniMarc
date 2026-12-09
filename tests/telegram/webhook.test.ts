@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UserError } from '@/lib/actions/result';
 import type { ResurfaceAction } from '@/lib/db/resurfacing';
+import type { Answer } from '@/lib/resurfacing/answers';
 import type { ActOutcome } from '@/lib/resurfacing/actions';
 import type { TelegramClient } from '@/lib/telegram/client';
 import { handleTelegramWebhook, type WebhookDeps } from '@/lib/telegram/webhook';
@@ -9,8 +10,8 @@ const SECRET = 's3cret-value';
 const CHAT = '42';
 const EVENT = '123e4567-e89b-12d3-a456-426614174000';
 
-function setup(over: Partial<WebhookDeps> = {}, act?: (id: string, a: ResurfaceAction) => Promise<ActOutcome>) {
-  const calls = { act: [] as [string, ResurfaceAction][], answered: [] as { id: string; text?: string }[], edited: [] as { chatId: string; messageId: number; html: string; buttons?: unknown }[], invalidated: 0 };
+function setup(over: Partial<WebhookDeps> = {}, act?: (id: string, a: ResurfaceAction | Answer) => Promise<ActOutcome>) {
+  const calls = { act: [] as [string, ResurfaceAction | Answer][], answered: [] as { id: string; text?: string }[], edited: [] as { chatId: string; messageId: number; html: string; buttons?: unknown }[], invalidated: 0 };
   const telegram: TelegramClient = {
     async sendMessage() {
       return 1;

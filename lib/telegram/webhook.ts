@@ -3,7 +3,8 @@
  * protected by the secret Telegram echoes in `X-Telegram-Bot-Api-Secret-Token` (set with setWebhook),
  * and only Marc's chat is obeyed: any other chat is ignored with a plain 200.
  *
- * Today it understands the buttons of a notice (Hecho, Posponer 1 semana, Archivar). Text, links,
+ * Today it understands the buttons of a notice (Hecho, Posponer 1 semana, Archivar, and the answers
+ * Más adelante, No me recuerdes and En espera). Text, links,
  * photos and voice notes will be captured here in phase 5. It always answers 200 once the secret
  * checks out, so Telegram never retries a delivery in a loop; errors go to Marc as a short toast and
  * never carry technical detail.
@@ -13,6 +14,7 @@ import { z } from 'zod';
 import { UserError } from '@/lib/actions/result';
 import type { ResurfaceAction } from '@/lib/db/resurfacing';
 import type { ActOutcome } from '@/lib/resurfacing/actions';
+import type { Answer } from '@/lib/resurfacing/answers';
 import { escapeHtml, parseCallback } from '@/lib/resurfacing/messages';
 import type { TelegramClient } from './client';
 
@@ -22,7 +24,7 @@ export interface WebhookDeps {
   /** TELEGRAM_CHAT_ID: the only chat that is obeyed; absent = everything is ignored. */
   chatId: string | undefined;
   telegram: TelegramClient | null;
-  act: (eventId: string, action: ResurfaceAction) => Promise<ActOutcome>;
+  act: (eventId: string, action: ResurfaceAction | Answer) => Promise<ActOutcome>;
   /** Expires the cached lists after an action changed an item. */
   invalidate: () => void;
 }

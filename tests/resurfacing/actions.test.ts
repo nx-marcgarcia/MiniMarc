@@ -5,7 +5,7 @@ import { createMemoryBackend } from '@/lib/db/memory';
 import { createPeopleRepo } from '@/lib/db/people';
 import { createResurfacingRepo } from '@/lib/db/resurfacing';
 import type { Candidate } from '@/lib/resurfacing/candidates';
-import { actOnCandidate, actOnEvent, answerCandidate, LATER_DAYS, SILENCED_UNTIL, type ActDeps } from '@/lib/resurfacing/actions';
+import { actOnCandidate, actOnEvent, answerCandidate, answerEvent, LATER_DAYS, SILENCED_UNTIL, type ActDeps } from '@/lib/resurfacing/actions';
 import { madridToUtc } from '@/lib/time';
 
 const NOW = madridToUtc('2026-11-17', '11:00'); // martes
@@ -235,5 +235,28 @@ describe('respuestas de «Para hoy»', () => {
     const after = await get(deps, t.id);
     expect(after.dueAt).toBe(dueAt);
     expect(after.snoozedUntil).toBe(new Date(NOW.getTime() + 7 * 86_400_000).toISOString());
+  });
+});
+
+describe('respuestas desde Telegram', () => {
+  it('«Más adelante» en un aviso enviado lo silencia 30 días y lo apunta en ese aviso', async () => {
+    const deps = setup();
+    const idea = await deps.items.createItem({ type: 'idea', title: 'Huerto' });
+    const e = await sent(deps, idea.id);
+    const out = await answerEvent(deps, e.id, 'mas_adelante');
+    expect(out.message).toBe('Te lo recuerdo más adelante');
+    expect(out.event.action).toBe('posponer');
+    const after = (await deps.items.listItems()).find((i) => i.id === idea.id)!;
+    expect(Date.parse(after.snoozedUntil!)).toBe(NOW.getTime() + LATER_DAYS * 86_400_000);
+    expect((await answerEvent(deps, e.id, 'no_recordar')).message).toBe('Ya lo habías hecho');
+  });
+
+  it('«En espera» pasa la tarea a espera; en algo que no es tarea lo explica', async () => {
+    const deps = setup();
+    const t = await deps.items.createItem({ type: 'tarea', title: 'Correo a la tienda', area: 'personal' });
+    await answerEvent(deps, (await sent(deps, t.id)).id, 'espera');
+    expect((await deps.items.listItems()).find((i) => i.id === t.id)?.status).toBe('en_espera');
+    const idea = await deps.items.createItem({ type: 'idea', title: 'X' });
+    await expect(answerEvent(deps, (await sent(deps, idea.id)).id, 'espera')).rejects.toThrow(/Solo una tarea/);
   });
 });

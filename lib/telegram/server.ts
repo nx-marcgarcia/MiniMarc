@@ -8,7 +8,7 @@ import { resolveUserId } from '@/lib/cron/server';
 import { createSupabaseItemsRepo } from '@/lib/db/items';
 import { createSupabasePeopleRepo } from '@/lib/db/people';
 import { createSupabaseResurfacingRepo } from '@/lib/db/resurfacing';
-import { actOnEvent } from '@/lib/resurfacing/actions';
+import { actOnEvent, answerEvent, isAnswer } from '@/lib/resurfacing/actions';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { DEFAULT_TZ } from '@/lib/time';
 import { createTelegramClient } from './client';
@@ -28,18 +28,15 @@ export function webhookDeps(): WebhookDeps {
     async act(eventId, action) {
       const id = await userId();
       if (!id) throw new UserError('No encuentro tu usuario.');
-      return actOnEvent(
-        {
-          items: createSupabaseItemsRepo(admin, { userId: id }),
-          people: createSupabasePeopleRepo(admin, { userId: id }),
-          resurfacing: createSupabaseResurfacingRepo(admin, { userId: id }),
-          now: () => new Date(),
-          tz: process.env.APP_TZ || DEFAULT_TZ,
-          sync: taskSyncHook(() => calendarGatewayFor(id)),
-        },
-        eventId,
-        action,
-      );
+      const actDeps = {
+        items: createSupabaseItemsRepo(admin, { userId: id }),
+        people: createSupabasePeopleRepo(admin, { userId: id }),
+        resurfacing: createSupabaseResurfacingRepo(admin, { userId: id }),
+        now: () => new Date(),
+        tz: process.env.APP_TZ || DEFAULT_TZ,
+        sync: taskSyncHook(() => calendarGatewayFor(id)),
+      };
+      return isAnswer(action) ? answerEvent(actDeps, eventId, action) : actOnEvent(actDeps, eventId, action);
     },
     invalidate() {
       void userId().then((id) => id && revalidateUser(id, WRITES.item));

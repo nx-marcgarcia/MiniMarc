@@ -70,7 +70,7 @@ describe('recordatorio de una franja', () => {
     expect(s.telegramSent[0].html).toContain('<b>Atrasada</b>');
     expect(s.telegramSent[0].html).toContain('«Llamar al seguro»');
     const buttons = (s.telegramSent[0].buttons as { text: string }[][]).flat().map((b) => b.text);
-    expect(buttons).toEqual(['Hecho', 'Posponer 1 semana', 'Archivar', 'Abrir']);
+    expect(buttons).toEqual(['Hecho', 'Posponer 1 semana', 'En espera', 'Archivar', 'Abrir']);
     expect(s.pushed).toEqual([{ title: 'Atrasada', body: '«Llamar al seguro» · Venció hace 3 días', url: '/tareas?area=personal', tag: `resurface-item:${t.id}` }]);
     expect((await s.events()).map((e) => [e.channel, e.subject, e.kind]).sort()).toEqual([['push', `item:${t.id}`, 'atrasada'], ['telegram', `item:${t.id}`, 'atrasada']]);
     expect(s.state.lastSlot).toBe('2026-11-17 11:00');
@@ -216,7 +216,7 @@ describe('deliverBriefing', () => {
     expect(html).toContain('Hoy: 1 tarea');
     expect(html).toContain('Bandeja: 2 por revisar');
     expect(html).toContain('Rescatado: «App de recetas»');
-    expect((s.telegramSent[0].buttons as { text: string }[][]).flat().map((b) => b.text)).toEqual(['Hecho', 'Posponer 1 semana', 'Archivar', 'Abrir']);
+    expect((s.telegramSent[0].buttons as { text: string }[][]).flat().map((b) => b.text)).toEqual(['Hecho', 'Más adelante', 'Ya no me interesa', 'No me recuerdes', 'Abrir']);
     expect((await s.events()).map((e) => [e.subject, e.kind])).toEqual([[`item:${idea.id}`, 'idea_olvidada']]);
   });
 

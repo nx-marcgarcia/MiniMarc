@@ -84,14 +84,31 @@ describe('reminderLines', () => {
 describe('reminderButtons y parseCallback', () => {
   const url = 'https://mini-marc-personal.vercel.app';
 
-  it('un item lleva Hecho, Posponer 1 semana, Archivar y Abrir (a su pantalla)', () => {
+  it('una tarea lleva Hecho, Posponer 1 semana, En espera, Archivar y Abrir (a su pantalla)', () => {
     const rows = reminderButtons('ev1', cand(), { appUrl: url, href: '/tareas' });
     expect(rows.flat()).toEqual([
       { text: 'Hecho', callback_data: 'r:ev1:hecho' },
       { text: 'Posponer 1 semana', callback_data: 'r:ev1:posponer' },
+      { text: 'En espera', callback_data: 'r:ev1:espera' },
       { text: 'Archivar', callback_data: 'r:ev1:archivar' },
       { text: 'Abrir', url: 'https://mini-marc-personal.vercel.app/tareas' },
     ]);
+  });
+
+  it('lo olvidado lleva las respuestas de «Para hoy»; otro aviso, los botones de siempre', () => {
+    const idea = reminderButtons('ev3', cand({ kind: 'idea_olvidada' }), { appUrl: url, href: '/ideas' });
+    expect(idea.flat().map((b) => b.text)).toEqual(['Hecho', 'Más adelante', 'Ya no me interesa', 'No me recuerdes', 'Abrir']);
+    const garantia = reminderButtons('ev4', cand({ kind: 'garantia' }), { appUrl: url, href: '/compras' });
+    expect(garantia.flat().map((b) => b.text)).toEqual(['Hecho', 'Posponer 1 semana', 'Archivar', 'Abrir']);
+    // Telegram allows 64 bytes of callback data: an event id (uuid) and the longest answer fit.
+    expect(`r:${'0'.repeat(36)}:mas_adelante`.length).toBeLessThanOrEqual(64);
+  });
+
+  it('parseCallback entiende las respuestas nuevas y nada más', () => {
+    expect(parseCallback('r:ev1:mas_adelante')).toEqual({ eventId: 'ev1', action: 'mas_adelante' });
+    expect(parseCallback('r:ev1:espera')).toEqual({ eventId: 'ev1', action: 'espera' });
+    expect(parseCallback('r:ev1:borrar')).toBeNull();
+    expect(parseCallback('r:ev1:abrir')).toBeNull();
   });
 
   it('una fecha de una persona (sin item) solo puede posponerse o abrirse', () => {

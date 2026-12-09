@@ -13,6 +13,7 @@ import { completionStatus, isOpen, ITEM_TYPES } from '@/lib/items/itemTypes';
 import { FOLLOW_UP_DAYS, nextFollowUp } from '@/lib/candidaturas';
 import { isWaiting } from '@/lib/tareas';
 import { madridDateTime, madridToUtc } from '@/lib/time';
+import { ANSWERS, type Answer } from './answers';
 import type { Candidate } from './candidates';
 
 export interface ActDeps {
@@ -131,9 +132,7 @@ export async function actOnCandidate(deps: ActDeps, c: Pick<Candidate, 'subject'
   return perform(deps, event, action);
 }
 
-/** The answers of "Para hoy" beyond the buttons of Telegram (web only): they need no new value in the database. */
-export const ANSWERS = ['mas_adelante', 'no_recordar', 'espera'] as const;
-export type Answer = (typeof ANSWERS)[number];
+export { ANSWERS, type Answer } from './answers';
 
 /** "Más adelante": the notice does not come back for this many days. */
 export const LATER_DAYS = 30;
@@ -148,22 +147,35 @@ export const WAITING_REVIEW_DAYS = 7;
  * recorded as `posponer` (the database admits no other value): three «más adelante» in a row make the
  * notice ask whether to archive, which is what one wants.
  */
-export async function answerCandidate(deps: ActDeps, c: Pick<Candidate, 'subject' | 'itemId' | 'kind'>, answer: Answer): Promise<ActOutcome> {
-  if (!c.itemId) throw new UserError('Eso se hace desde la ficha de la persona');
-  const item = await find(deps, c.itemId);
+async function applyAnswer(deps: ActDeps, item: Item, answer: Answer): Promise<string> {
   const now = deps.now();
-  let message: string;
   if (answer === 'espera') {
     if (item.type !== 'tarea') throw new UserError('Solo una tarea puede estar en espera');
     const today = madridDateTime(now, deps.tz).date;
     const data = { ...item.data, waitingSince: today, reviewOn: addDays(today, WAITING_REVIEW_DAYS) };
     await afterWrite(deps, await deps.items.updateItem(item.id, { status: 'en_espera', data }));
-    message = 'En espera. Te lo recuerdo dentro de una semana';
-  } else {
-    const snoozedUntil = answer === 'no_recordar' ? SILENCED_UNTIL : new Date(now.getTime() + LATER_DAYS * DAY).toISOString();
-    await afterWrite(deps, await deps.items.updateItem(item.id, { snoozedUntil, snoozeCount: answer === 'mas_adelante' ? item.snoozeCount + 1 : item.snoozeCount }));
-    message = answer === 'no_recordar' ? 'No te lo vuelvo a recordar' : 'Te lo recuerdo más adelante';
+    return 'En espera. Te lo recuerdo dentro de una semana';
   }
+  const snoozedUntil = answer === 'no_recordar' ? SILENCED_UNTIL : new Date(now.getTime() + LATER_DAYS * DAY).toISOString();
+  await afterWrite(deps, await deps.items.updateItem(item.id, { snoozedUntil, snoozeCount: answer === 'mas_adelante' ? item.snoozeCount + 1 : item.snoozeCount }));
+  return answer === 'no_recordar' ? 'No te lo vuelvo a recordar' : 'Te lo recuerdo más adelante';
+}
+
+export async function answerCandidate(deps: ActDeps, c: Pick<Candidate, 'subject' | 'itemId' | 'kind'>, answer: Answer): Promise<ActOutcome> {
+  if (!c.itemId) throw new UserError('Eso se hace desde la ficha de la persona');
+  const message = await applyAnswer(deps, await find(deps, c.itemId), answer);
   const event = await deps.resurfacing.record({ itemId: c.itemId, subject: c.subject, kind: c.kind, channel: 'web' });
   return { message, event: await deps.resurfacing.markAction(event.id, 'posponer') };
 }
+
+/** The same answers from a button of a notice already sent (Telegram), recorded on that notice. */
+export async function answerEvent(deps: ActDeps, eventId: string, answer: Answer): Promise<ActOutcome> {
+  const event = await deps.resurfacing.get(eventId);
+  if (!event) throw new UserError('Ese aviso ya no existe');
+  if (event.action) return { message: 'Ya lo habías hecho', event };
+  if (!event.itemId) throw new UserError('Eso se hace desde la ficha de la persona');
+  const message = await applyAnswer(deps, await find(deps, event.itemId), answer);
+  return { message, event: await deps.resurfacing.markAction(event.id, 'posponer') };
+}
+
+export const isAnswer = (v: string): v is Answer => (ANSWERS as readonly string[]).includes(v);
