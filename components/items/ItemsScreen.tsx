@@ -58,6 +58,8 @@ export type ItemsScreenProps = {
   showStore?: boolean;
   /** Personal and Trabajo together (area filter "Todo"): work tasks say "Trabajo". */
   showArea?: boolean;
+  /** Opens with this item's sheet already showing (Compras: «Ficha» from "En la tienda"). */
+  initialOpen?: Item;
 };
 
 type ToastState = NonNullable<ToastProps['toast']>;
@@ -86,6 +88,7 @@ export function ItemsScreen({
   storeNames = {},
   showStore,
   showArea,
+  initialOpen,
 }: ItemsScreenProps) {
   const [, startTransition] = useTransition();
   // Pending writes, applied over the server's lists: rows change at once and React drops these
@@ -93,10 +96,11 @@ export function ItemsScreen({
   const [ops, addOp] = useOptimistic<ListOp[], ListOp>([], (list, op) => [...list, op]);
   const drafts = useRef(0);
   const [checked, setChecked] = useState<string[]>([]);
-  const [sheet, setSheet] = useState<{ open: boolean; mode: SheetMode }>({
-    open: false,
-    mode: { kind: 'new', defaults: newItem ?? { type: 'tarea', label: '' } },
-  });
+  const [sheet, setSheet] = useState<{ open: boolean; mode: SheetMode }>(() =>
+    initialOpen
+      ? { open: true, mode: { kind: 'edit', item: initialOpen } }
+      : { open: false, mode: { kind: 'new', defaults: newItem ?? { type: 'tarea', label: '' } } },
+  );
   const [toast, setToast] = useState<ToastState | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
   const toastId = useRef(0);

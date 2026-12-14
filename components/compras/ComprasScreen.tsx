@@ -63,8 +63,34 @@ function GroupHeader({ group, collapsed, onToggle }: { group: CompraGroup; colla
   );
 }
 
-/** "En la tienda": a big list to tick off while shopping. Tapping marks bought, tapping again puts it back. */
-function ShoppingMode({ items, stores, onExit }: { items: Item[]; stores: StoreInfo[]; onExit: () => void }) {
+/** The link's site for the "Abrir" button: its own name, else the bare host. */
+function siteOf(item: Item): string {
+  if (item.linkSite) return item.linkSite;
+  try {
+    return new URL(item.link ?? '').hostname.replace(/^www\./, '');
+  } catch {
+    return 'enlace';
+  }
+}
+
+/**
+ * "En la tienda": a big list to tick off while shopping. Tapping the name marks it bought (tapping
+ * again puts it back); each row also shows its photo, notes and link, and «Ficha» opens the whole
+ * purchase (leaving this mode).
+ */
+function ShoppingMode({
+  items,
+  stores,
+  photos,
+  onExit,
+  onOpen,
+}: {
+  items: Item[];
+  stores: StoreInfo[];
+  photos: PhotoMap;
+  onExit: () => void;
+  onOpen: (item: Item) => void;
+}) {
   const [storeId, setStoreId] = useState('');
   const [bought, setBought] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -86,38 +112,68 @@ function ShoppingMode({ items, stores, onExit }: { items: Item[]; stores: StoreI
     <>
       <section className="ui-glass app-shopping" role="region" aria-label="En la tienda">
         <div className="app-shopping__bar">
-          <label className="app-field">
-            <span>Tienda</span>
-            <select className="app-input" aria-label="Tienda" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
-              <option value="">Todas</option>
-              {stores
-                .filter((s) => items.some((i) => i.storeId === s.id))
-                .map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-            </select>
-          </label>
+          <div className="app-shopping__heading">
+            <h2 className="app-shopping__title">En la tienda</h2>
+            <p className="app-shopping__hint">Toca una compra para tacharla.</p>
+          </div>
           <button type="button" className="app-btn app-btn--tint" onClick={onExit}>
             Salir
           </button>
         </div>
+        <label className="app-field app-shopping__filter">
+          <span>Tienda</span>
+          <select className="app-input" aria-label="Tienda" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
+            <option value="">Todas</option>
+            {stores
+              .filter((s) => items.some((i) => i.storeId === s.id))
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+          </select>
+        </label>
         {shown.length === 0 && <p className="app-empty">No queda nada por comprar aquí.</p>}
         {shown.map((group) => (
           <div key={group.key}>
             <h3 className="app-shopping__store">{group.title}</h3>
             <ul className="app-shopping__list">
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <button type="button" className="app-shopping__item" aria-pressed={bought.includes(item.id)} onClick={() => void tap(item)}>
-                    {item.title}
-                  </button>
-                  <span className="app-shopping__detail">
-                    {[priceText(item), !storeId && item.storeId ? names.get(item.storeId) : null].filter(Boolean).join(' · ')}
-                  </span>
-                </li>
-              ))}
+              {group.items.map((item) => {
+                const thumb = photos[item.id]?.[0]?.url ?? item.linkImage;
+                const detail = [priceText(item), !storeId && item.storeId ? names.get(item.storeId) : null].filter(Boolean).join(' · ');
+                const done = bought.includes(item.id);
+                return (
+                  <li key={item.id} className="app-shopping__row" data-done={done || undefined}>
+                    {thumb && (
+                      // eslint-disable-next-line @next/next/no-img-element -- signed photo URL or the link's own image
+                      <img className="app-shopping__thumb" src={thumb} alt="" width={56} height={56} loading="lazy" />
+                    )}
+                    <div className="app-shopping__body">
+                      <button type="button" className="app-shopping__item" aria-pressed={done} onClick={() => void tap(item)}>
+                        {item.title}
+                      </button>
+                      {detail && <span className="app-shopping__detail">{detail}</span>}
+                      {item.notes && <span className="app-shopping__notes">{item.notes}</span>}
+                      <span className="app-shopping__actions">
+                        {item.link && (
+                          <a
+                            className="app-btn app-btn--tint"
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Abrir el enlace de «${item.title}»`}
+                          >
+                            {siteOf(item)} ↗
+                          </a>
+                        )}
+                        <button type="button" className="app-btn app-btn--tint" aria-label={`Ficha de «${item.title}»`} onClick={() => onOpen(item)}>
+                          Ficha
+                        </button>
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
@@ -176,9 +232,27 @@ export function ComprasScreen({ today, items, history, stores, photos = {} }: Co
   const [mode, setMode] = useState<Mode>('tienda');
   const [shopping, setShopping] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>([]);
+  // A purchase whose ficha opens when leaving "En la tienda" by «Ficha».
+  const [opening, setOpening] = useState<Item | undefined>(undefined);
   const storeNames = Object.fromEntries(stores.map((s) => [s.id, s.name]));
 
-  if (shopping) return <ShoppingMode items={items} stores={stores} onExit={() => setShopping(false)} />;
+  if (shopping) {
+    return (
+      <ShoppingMode
+        items={items}
+        stores={stores}
+        photos={photos}
+        onExit={() => {
+          setOpening(undefined);
+          setShopping(false);
+        }}
+        onOpen={(item) => {
+          setOpening(item);
+          setShopping(false);
+        }}
+      />
+    );
+  }
 
   const groups = mode === 'tienda' ? groupByStore(items, stores) : mode === 'urgencia' ? groupByUrgency(items) : [];
   const toggle = (key: string) => setCollapsed((c) => (c.includes(key) ? c.filter((k) => k !== key) : [...c, key]));
@@ -190,7 +264,15 @@ export function ComprasScreen({ today, items, history, stores, photos = {} }: Co
       </div>
       {items.length > 0 && mode !== 'historial' && (
         <div className="app-shop-cta">
-          <button type="button" className="app-btn app-btn--primary app-btn--block" aria-label="En la tienda" onClick={() => setShopping(true)}>
+          <button
+            type="button"
+            className="app-btn app-btn--primary app-btn--block"
+            aria-label="En la tienda"
+            onClick={() => {
+              setOpening(undefined);
+              setShopping(true);
+            }}
+          >
             En la tienda · {items.length} por comprar
           </button>
         </div>
@@ -215,6 +297,7 @@ export function ComprasScreen({ today, items, history, stores, photos = {} }: Co
       photos={photos}
       storeNames={storeNames}
       showStore={mode === 'urgencia'}
+      initialOpen={opening}
     />
   );
 }

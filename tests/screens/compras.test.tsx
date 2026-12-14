@@ -130,3 +130,22 @@ test('Salir vuelve a la lista', async () => {
   expect(screen.queryByRole('region', { name: 'En la tienda' })).toBeNull();
   expect(screen.getByRole('button', { name: /Aliexpress/ })).toBeTruthy();
 });
+
+test('"En la tienda" enseña el enlace y las notas de cada compra', async () => {
+  const conEnlace = compra('e', 'Molinillo de café', { link: 'https://www.amazon.es/dp/123', linkSite: null, notes: 'El de acero' });
+  const { user } = renderScreen(ui({ items: [conEnlace] }));
+  await user.click(screen.getByRole('button', { name: 'En la tienda' }));
+  const list = screen.getByRole('region', { name: 'En la tienda' });
+  const link = within(list).getByRole('link', { name: 'Abrir el enlace de «Molinillo de café»' });
+  expect(link.getAttribute('href')).toBe('https://www.amazon.es/dp/123');
+  expect(link.textContent).toContain('amazon.es');
+  expect(within(list).getByText('El de acero')).toBeTruthy();
+});
+
+test('«Ficha» sale de "En la tienda" y abre la compra', async () => {
+  const { user } = renderScreen(ui());
+  await user.click(screen.getByRole('button', { name: 'En la tienda' }));
+  await user.click(screen.getByRole('button', { name: 'Ficha de «Reloj Casio»' }));
+  expect(screen.queryByRole('region', { name: 'En la tienda' })).toBeNull();
+  expect(await screen.findByDisplayValue('Reloj Casio')).toBeTruthy();
+});

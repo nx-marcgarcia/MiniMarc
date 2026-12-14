@@ -2273,6 +2273,80 @@
   gap: 12px;
 }
 
+.app-shopping__heading {
+  min-width: 0;
+}
+
+.app-shopping__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.app-shopping__hint {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.app-shopping__filter {
+  max-width: 280px;
+}
+
+.app-shopping__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.app-shopping__row + .app-shopping__row {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.app-shopping__row[data-done] .app-shopping__thumb,
+.app-shopping__row[data-done] .app-shopping__notes {
+  opacity: 0.45;
+}
+
+.app-shopping__thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  margin-top: 8px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.app-shopping__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-shopping__notes {
+  display: -webkit-box;
+  padding: 0 4px 6px;
+  overflow: hidden;
+  font-size: 14px;
+  opacity: 0.8;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.app-shopping__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 4px 8px;
+}
+
+.app-shopping__actions .app-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
 .app-shopping__store {
   margin: 12px 0 4px;
   font-size: 14px;
