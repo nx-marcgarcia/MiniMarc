@@ -23,6 +23,8 @@ import type { TagsRepo } from '@/lib/db/tags';
 import type { Item, ItemType, NewItem, Origin, Person, PersonDate } from '@/lib/db/types';
 import { ITEM_TYPES, isItemType } from '@/lib/items/itemTypes';
 import type { LinkPreview } from '@/lib/links/ogParser';
+import { saveVideo } from '@/lib/videos/save';
+import { parseVideoUrl } from '@/lib/videos/url';
 import { extractUrls } from '@/lib/links/linkify';
 import { DEFAULT_TZ } from '@/lib/time';
 import { findDuplicate } from './duplicates';
@@ -51,6 +53,8 @@ export type CaptureResult = {
   duplicates?: { itemId: string; existingId: string }[];
   /** The entry of this capture in the classification log (the toast's chips write corrections to it). */
   logId?: string;
+  /** A reel or Short that was already in Vídeos: nothing new was saved. */
+  existingVideo?: boolean;
 };
 
 export interface CaptureDeps {
@@ -219,6 +223,14 @@ async function run(text: string, input: CaptureInput, rawDeps: CaptureDeps): Pro
 
   // Only a link: its domain may say what it is; otherwise the AI gets the page's title.
   const guess = guessFromLink(body, known.storeDomains);
+  // A reel or a Short goes to Vídeos without the AI here: it is analysed after the response.
+  if (guess?.type === 'video') {
+    const video = parseVideoUrl(guess.url);
+    if (video) {
+      const saved = await saveVideo(deps.items, video, { origin, sourceText: text });
+      return { items: [saved.item], eventIds: [], ...(saved.existing && { existingVideo: true }) };
+    }
+  }
   const page = guess ? await fetchPage(deps, guess.url) : null;
   const urls = extractUrls(body);
 

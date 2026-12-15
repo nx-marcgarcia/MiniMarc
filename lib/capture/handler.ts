@@ -73,6 +73,7 @@ const AI_ERROR_TEXT: Record<string, string> = {
 
 /** "Guardado en Compras, Tareas · Personal y Calendar": short, for Siri to speak. */
 export function captureMessage(res: CaptureResult): string {
+  if (res.existingVideo) return 'Ya lo tenías en Vídeos';
   const places = [
     ...new Set([
       ...res.items.map(destination),
