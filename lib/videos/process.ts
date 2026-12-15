@@ -100,7 +100,10 @@ export async function processVideo(deps: ProcessDeps, itemId: string): Promise<P
     await finishVideo(deps, current, analysis, { author: info?.author, caption: info?.title });
     return 'listo';
   } catch (err) {
-    console.error('video failed:', err instanceof Error ? err.name : 'unknown error');
+    // El código y el mensaje de la API (no llevan el prompt ni la respuesta): sin ellos no se sabe por qué falló.
+    const e = (err ?? {}) as { status?: unknown; message?: unknown };
+    const msg = typeof e.message === 'string' ? e.message.slice(0, 300) : '';
+    console.error('video failed:', err instanceof Error ? err.name : 'unknown error', e.status ?? '', msg);
     await failVideo(deps, current, failureText(err));
     return 'error';
   }
