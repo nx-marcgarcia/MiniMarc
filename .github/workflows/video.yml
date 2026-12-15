@@ -1,0 +1,57 @@
+# Vídeos de Instagram para Mi cerebro (docs/videos.md). La app lo pide con repository_dispatch
+# (event_type "video") al guardar un reel; descarga con yt-dlp usando las cookies de una cuenta
+# SECUNDARIA de Instagram, sube el vídeo a la Files API de Gemini y se lo pasa a la app.
+name: Vídeo de Instagram
+
+on:
+  repository_dispatch:
+    types: [video]
+  workflow_dispatch:
+    inputs:
+      itemId:
+        description: Id del vídeo en Mi cerebro
+        required: true
+      url:
+        description: URL del reel (https://www.instagram.com/reel/…/)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-${{ github.event.client_payload.itemId || inputs.itemId }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/videos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar yt-dlp y ffmpeg
+        run: |
+          python3 -m pip install --quiet --upgrade yt-dlp
+          sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
+      - name: Cookies de la cuenta secundaria
+        env:
+          INSTAGRAM_COOKIES: ${{ secrets.INSTAGRAM_COOKIES }}
+        run: |
+          umask 077
+          printf '%s\n' "$INSTAGRAM_COOKIES" > cookies.txt
+          mkdir -p video-work
+      - name: Descargar, subir a Gemini y avisar a la app
+        env:
+          ITEM_ID: ${{ github.event.client_payload.itemId || inputs.itemId }}
+          VIDEO_URL: ${{ github.event.client_payload.url || inputs.url }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VIDEO_INGEST_SECRET: ${{ secrets.VIDEO_INGEST_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: node scripts/videos/ingest-instagram.mjs
+      - name: Borrar las cookies
+        if: always()
+        run: rm -f cookies.txt
