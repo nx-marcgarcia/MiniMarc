@@ -69,6 +69,7 @@ test('la ficha enseña el resumen, los ingredientes, los pasos y el vídeo', asy
   expect(screen.getByTitle('Vídeo: Bowl proteico de pollo').getAttribute('src')).toBe('https://www.instagram.com/reel/X1/embed/');
   expect(screen.getByText('Transcripción completa')).toBeTruthy();
   expect((screen.getByRole('combobox', { name: 'Categoría' }) as HTMLSelectElement).value).toBe('Fit');
+  expect(screen.getByRole('button', { name: 'Lo he probado' })).toBeTruthy();
 });
 
 test('?item= abre la ficha, y «Reintentar» lo vuelve a procesar', async () => {

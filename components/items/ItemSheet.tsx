@@ -619,7 +619,7 @@ function ItemForm(props: ItemFormProps) {
       {item && (
         <InsetList>
           <button type="button" className="ui-row app-action" onClick={() => onComplete(item)}>
-            Marcar como hecho
+            {item.type === 'video' ? (item.status === 'probado' ? 'Aún no lo he probado' : 'Lo he probado') : 'Marcar como hecho'}
           </button>
           <button type="button" className="ui-row app-action" onClick={() => onArchive(item)}>
             Archivar

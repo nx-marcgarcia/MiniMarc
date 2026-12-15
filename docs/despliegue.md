@@ -263,6 +263,10 @@ El cerebro te trae cosas olvidadas sin que las busques. **Siempre de lunes a vie
 
 **Si algo no llega:** el cron corre cada 30 minutos (`select jobname, schedule from cron.job;` debe mostrar `*/30 * * * *`); comprueba que has aplicado la migración 0013 (sin ella no se envía ningún recordatorio, porque no habría dónde apuntar lo enviado); mira `select kind, channel, sent_at, action from resurfacing_events order by sent_at desc limit 10;`.
 
+## 15. Vídeos (reels y Shorts)
+
+Migración `0021_videos.sql`, la cuenta secundaria de Instagram, los secretos de GitHub (`INSTAGRAM_COOKIES`, `GEMINI_API_KEY`, `VIDEO_INGEST_SECRET`, variable `APP_URL`) y los de Vercel (`GITHUB_DISPATCH_TOKEN`, `VIDEO_INGEST_SECRET`): todo en [videos.md](videos.md).
+
 ## Verificación
 
 Marc ejecuta esta lista cuando la guía esté terminada. Todas las casillas deben estar marcadas.

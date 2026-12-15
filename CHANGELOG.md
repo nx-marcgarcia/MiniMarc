@@ -2,6 +2,16 @@
 
 Segundo cerebro: se construye por fases (ver la hoja de ruta). Cada fase deja la app desplegable.
 
+## Vídeos
+
+**Migración `0021_videos.sql`** (la aplicas tú; sin ella todo funciona con las categorías fijas). Puesta en marcha de Instagram en `docs/videos.md`.
+
+- **Biblioteca → Vídeos** (`/videos`, ⌘K): reels de Instagram y Shorts de YouTube en una cuadrícula de portadas, lo más nuevo primero, con buscador (título, resumen, ingredientes, pasos, etiquetas, descripción y transcripción), categorías, fuente y etiquetas.
+- **Ficha de un vídeo**: el resumen arriba (qué es, cómo se hace, cantidades, tiempos, trucos), ingredientes y pasos si es receta, el vídeo incrustado y la transcripción plegada. Se corrigen título, categoría y etiquetas como siempre; **Lo he probado** como estado.
+- **Guardar**: compártelo con el bot de **Telegram** (responde «Procesando el vídeo…» y luego «Guardado: …»), o pega el enlace en la barra, Siri o la extensión. Un vídeo repetido no se procesa dos veces. Los vídeos normales de YouTube siguen en Enlaces; **Mover a → Vídeos** los procesa igual.
+- **Procesado** con la clave gratuita de Gemini: ve el vídeo (audio y texto en pantalla) y lee la descripción. YouTube, en el servidor; Instagram, con un workflow de GitHub Actions y una cuenta secundaria. Si falla, **Reintentar** en la ficha; el cron reintenta solo.
+- **Ajustes → Vídeos**: añade tus propias categorías.
+
 ## v2: pulido (sin migraciones)
 
 - **La IA de la captura propone los tipos nuevos:** candidaturas (empresa y puesto), decisiones, documentos (con su vencimiento) y lugares (tipo, ciudad y quién te lo recomendó, sin crear una persona).
