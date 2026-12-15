@@ -11,8 +11,10 @@ import { createSupabaseResurfacingRepo } from '@/lib/db/resurfacing';
 import { actOnEvent, answerEvent, isAnswer } from '@/lib/resurfacing/actions';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { DEFAULT_TZ } from '@/lib/time';
+import { saveVideo } from '@/lib/videos/save';
+import { withServerVideos } from '@/lib/videos/server';
 import { createTelegramClient } from './client';
-import { telegramFromEnv } from './env';
+import { appUrlFromEnv, telegramFromEnv } from './env';
 import type { WebhookDeps } from './webhook';
 
 export function webhookDeps(): WebhookDeps {
@@ -37,6 +39,13 @@ export function webhookDeps(): WebhookDeps {
         sync: taskSyncHook(() => calendarGatewayFor(id)),
       };
       return isAnswer(action) ? answerEvent(actDeps, eventId, action) : actOnEvent(actDeps, eventId, action);
+    },
+    appUrl: appUrlFromEnv(process.env),
+    async saveVideo(video, text) {
+      const id = await userId();
+      if (!id) throw new UserError('No encuentro tu usuario.');
+      // Origin 'web': the column only allows web, siri and extension (0001).
+      return saveVideo(withServerVideos(createSupabaseItemsRepo(admin, { userId: id }), id), video, { origin: 'web', sourceText: text });
     },
     invalidate() {
       void userId().then((id) => id && revalidateUser(id, WRITES.item));

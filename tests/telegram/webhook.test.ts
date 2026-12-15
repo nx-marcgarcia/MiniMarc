@@ -159,3 +159,59 @@ describe('otros mensajes', () => {
     expect(a.calls.act).toEqual([]);
   });
 });
+
+describe('enlaces de vídeo', () => {
+  const VIDEO = { id: 'v1', title: 'Bowl proteico', data: {} };
+  const message = (text: string, chat = 42) => ({ update_id: 2, message: { message_id: 5, chat: { id: chat }, from: { id: chat }, text } });
+
+  function videoSetup(existing = false, fail = false) {
+    const sent: string[] = [];
+    const saved: string[] = [];
+    const s = setup({
+      appUrl: 'https://cerebro.app',
+      saveVideo: async (video) => {
+        if (fail) throw new Error('db');
+        saved.push(video.url);
+        return { item: VIDEO as never, existing };
+      },
+    });
+    s.deps.telegram = { ...s.deps.telegram!, sendMessage: async (m) => (sent.push(m.html), 1) };
+    return { ...s, sent, saved };
+  }
+
+  it('un reel compartido se guarda y responde «Procesando el vídeo…»', async () => {
+    const v = videoSetup();
+    const res = await handleTelegramWebhook(request(message('Mira esto https://www.instagram.com/reel/X1/?igsh=1')), v.deps);
+    expect(res.status).toBe(200);
+    expect(v.saved).toEqual(['https://www.instagram.com/reel/X1/']);
+    expect(v.sent).toEqual(['Procesando el vídeo…']);
+    expect(v.calls.invalidated).toBe(1);
+  });
+
+  it('si ya lo tenía, lo dice con el enlace a la ficha', async () => {
+    const v = videoSetup(true);
+    await handleTelegramWebhook(request(message('https://youtube.com/shorts/abc')), v.deps);
+    expect(v.sent).toEqual(['Ya lo tenías: <b>Bowl proteico</b>\n<a href="https://cerebro.app/videos?item=v1">Abrir la ficha</a>']);
+  });
+
+  it('un vídeo normal de YouTube no se guarda', async () => {
+    const v = videoSetup();
+    await handleTelegramWebhook(request(message('https://youtu.be/abc')), v.deps);
+    expect(v.saved).toEqual([]);
+    expect(v.sent).toEqual(['Por Telegram solo guardo reels y Shorts']);
+  });
+
+  it('otro texto, u otro chat, se ignora sin responder', async () => {
+    const v = videoSetup();
+    await handleTelegramWebhook(request(message('hola')), v.deps);
+    await handleTelegramWebhook(request(message('https://www.instagram.com/reel/X1/', 99)), v.deps);
+    expect(v.saved).toEqual([]);
+    expect(v.sent).toEqual([]);
+  });
+
+  it('si no se puede guardar, lo dice sin detalle técnico', async () => {
+    const v = videoSetup(false, true);
+    await handleTelegramWebhook(request(message('https://www.instagram.com/reel/X1/')), v.deps);
+    expect(v.sent).toEqual(['No se ha podido. Inténtalo de nuevo.']);
+  });
+});
