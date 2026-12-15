@@ -4,7 +4,17 @@ export type AiCallOptions = {
   timeoutMs?: number;
   /** JSON Schema the answer must match, for providers with a structured-output mode. */
   jsonSchema?: unknown;
+  /** A video the model watches with the prompt (Vídeos). */
+  video?: AiVideo;
+  /** Another model for this call only (GEMINI_VIDEO_MODEL); absent = the app's. */
+  model?: string;
 };
+
+/**
+ * A video for the model: a public YouTube URL, or a file uploaded to Gemini's Files API
+ * (`https://generativelanguage.googleapis.com/v1beta/files/…`, with its mime type).
+ */
+export type AiVideo = { fileUri: string; mimeType?: string };
 
 /** An image sent with a prompt (base64, no data: prefix). */
 export type AiImage = { mimeType: string; data: string };

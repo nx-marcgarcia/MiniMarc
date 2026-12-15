@@ -148,3 +148,20 @@ describe('createGeminiEmbedder', () => {
     await expect(e.embed(['b'], 'query')).rejects.toThrow(/Tope diario/);
   });
 });
+
+describe('GeminiProvider con vídeo', () => {
+  it('manda el vídeo y el modelo de la llamada al SDK, y cuenta una llamada', async () => {
+    const seen: GenerateRequest[] = [];
+    const ai = provider(
+      async (req) => {
+        seen.push(req);
+        return '{"ok":true}';
+      },
+      { dailyCap: 1 },
+    );
+    await ai.generateJson('p', schema, { video: { fileUri: 'https://www.youtube.com/watch?v=X' }, model: 'gemini-video' });
+    expect(seen[0].video).toEqual({ fileUri: 'https://www.youtube.com/watch?v=X' });
+    expect(seen[0].model).toBe('gemini-video');
+    await expect(ai.generateJson('p', schema)).rejects.toThrow(/Tope diario/);
+  });
+});

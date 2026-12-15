@@ -1,6 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { ZodType } from 'zod';
-import type { AiCallOptions, AiImage, AiProvider, Embedder, EmbedPurpose } from '@/lib/ai/provider';
+import type { AiCallOptions, AiImage, AiProvider, AiVideo, Embedder, EmbedPurpose } from '@/lib/ai/provider';
 import { DEFAULT_TZ, toMadrid } from '@/lib/time';
 
 // The only module allowed to import the Gemini SDK (enforced by tests/ai/gemini.test.ts).
@@ -29,6 +29,8 @@ export type GenerateRequest = {
   thinking: ThinkingLevelName;
   /** Sent before the prompt (reading the text of a photo). */
   image?: AiImage;
+  /** Sent before the prompt (Vídeos: a YouTube URL or a Files API file). */
+  video?: AiVideo;
 };
 /** One SDK call returning the response text. Injectable so tests never touch the network. */
 export type GenerateFn = (req: GenerateRequest, signal: AbortSignal) => Promise<string>;
@@ -51,12 +53,16 @@ export type GeminiOptions = {
 
 function sdkGenerate(apiKey: string | undefined): GenerateFn {
   let client: GoogleGenAI | undefined;
-  return async ({ model, prompt, json, jsonSchema, thinking, image }, signal) => {
+  return async ({ model, prompt, json, jsonSchema, thinking, image, video }, signal) => {
     if (!apiKey) throw new Error('Falta GEMINI_API_KEY');
     client ??= new GoogleGenAI({ apiKey });
     const res = await client.models.generateContent({
       model,
-      contents: image ? [{ role: 'user', parts: [{ inlineData: { mimeType: image.mimeType, data: image.data } }, { text: prompt }] }] : prompt,
+      contents: video
+        ? [{ role: 'user', parts: [{ fileData: { fileUri: video.fileUri, ...(video.mimeType && { mimeType: video.mimeType }) } }, { text: prompt }] }]
+        : image
+          ? [{ role: 'user', parts: [{ inlineData: { mimeType: image.mimeType, data: image.data } }, { text: prompt }] }]
+          : prompt,
       config: {
         abortSignal: signal,
         // 'DEFAULT' sends nothing: the model decides, as before this option existed.
@@ -131,7 +137,15 @@ export function createGeminiProvider(opts: GeminiOptions = {}): AiProvider {
 
   async function call(prompt: string, json: boolean, callOpts?: AiCallOptions & { image?: AiImage }): Promise<string> {
     const timeoutMs = callOpts?.timeoutMs ?? opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    const req = { model, prompt, json, jsonSchema: callOpts?.jsonSchema, thinking, ...(callOpts?.image && { image: callOpts.image }) };
+    const req = {
+      model: callOpts?.model || model,
+      prompt,
+      json,
+      jsonSchema: callOpts?.jsonSchema,
+      thinking,
+      ...(callOpts?.image && { image: callOpts.image }),
+      ...(callOpts?.video && { video: callOpts.video }),
+    };
     takeCall();
     try {
       return await withTimeout(generate, req, timeoutMs);
