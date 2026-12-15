@@ -26,6 +26,8 @@ import { deliverBriefing, runResurfacing, type ResurfaceDeps } from '@/lib/resur
 import { createTelegramClient } from '@/lib/telegram/client';
 import { appUrlFromEnv, telegramFromEnv } from '@/lib/telegram/env';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { retryVideos } from '@/lib/videos/retry';
+import { serverProcessDeps } from '@/lib/videos/server';
 import { runMorning, type MorningResult } from './morning';
 
 /**
@@ -86,6 +88,7 @@ export async function morningRun(now = new Date()): Promise<MorningResult | { sk
         embedder: createGeminiEmbedder(),
         now: () => now,
       }),
+    retryVideos: () => retryVideos(serverProcessDeps(userId)),
     invalidate: (scopes) => revalidateUser(userId, scopes),
   });
 }

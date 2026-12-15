@@ -16,6 +16,7 @@
  *      c. Link previews never stored (the save's `after` failed or 0009 came later), capped.
  *      d. AI upkeep (0017): text of up to 5 unread photos, then vectors for new or changed items
  *         (one batched call). Never anything of Trabajo.
+ *      e. Vídeos stuck in «pendiente» or failed, up to 3 per run (lib/videos/retry.ts).
  *   3. Weekly summary, on the first working day of the week (shouldSendWeekly), after the daily one and
  *      apart from it: its own settings read, its own tag, and a failure never touches the daily
  *      result. last_weekly_date is saved before sending, so a week is never pushed twice.
@@ -63,6 +64,8 @@ export interface MorningDeps {
   purgeHistory?: () => Promise<number>;
   /** Photo texts and vectors (lib/semantic/upkeep.ts); absent = none. */
   brainUpkeep?: () => Promise<{ photosRead: number; embedded: number; failed: boolean }>;
+  /** Vídeos stuck or failed (lib/videos/retry.ts); returns how many were tried. Absent = none. */
+  retryVideos?: () => Promise<number>;
   /** The resurfacing run (exact-time notices and the due reminder slot); absent = none. */
   resurface?: () => Promise<ResurfaceResult>;
   /** The briefing's Telegram message (with a rescued item); never throws. */
@@ -87,6 +90,8 @@ export interface MorningResult {
   /** Photos whose text was read, and items given a vector, by this run. */
   photosRead: number;
   embedded: number;
+  /** Vídeos processed again by this run. */
+  videosRetried: number;
   maintenanceFailed: boolean;
 }
 
@@ -265,6 +270,13 @@ async function maintain(deps: MorningDeps, r: MorningResult): Promise<void> {
       // Only an extra, like the previews: the next run tries again.
     }
   }
+  if (deps.retryVideos) {
+    try {
+      r.videosRetried = await deps.retryVideos();
+    } catch {
+      // Same: the next run tries again.
+    }
+  }
 }
 
 export async function runMorning(deps: MorningDeps): Promise<MorningResult> {
@@ -281,6 +293,7 @@ export async function runMorning(deps: MorningDeps): Promise<MorningResult> {
     previews: 0,
     photosRead: 0,
     embedded: 0,
+    videosRetried: 0,
     maintenanceFailed: false,
   };
   try {
