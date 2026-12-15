@@ -25,7 +25,7 @@ Instagram no deja descargar sin una sesión, y la app no puede ejecutar `yt-dlp`
    - Secreto `GEMINI_API_KEY`: la misma clave de Gemini que tienes en Vercel.
    - Secreto `VIDEO_INGEST_SECRET`: un texto largo inventado (`openssl rand -hex 32`).
    - Variable (pestaña *Variables*) `APP_URL`: `https://mini-marc-personal.vercel.app`.
-4. Crea un token para que la app pueda lanzar el workflow: GitHub → **Settings → Developer settings → Fine-grained tokens** → *Generate new token*, solo el repositorio `MiniMarc`, permiso **Contents: Read and write** (es el que pide `repository_dispatch`). Caducidad: la más larga que te deje; apúntate cuándo vence.
+4. Crea un token para que la app pueda lanzar el workflow: GitHub → **Settings → Developer settings → Fine-grained tokens** → *Generate new token*, solo el repositorio `MiniMarc`, permiso **Contents: Read and write** (es el que pide `repository_dispatch`). Caducidad corta (90 días) y apúntate cuándo vence. **Ojo:** GitHub no tiene un permiso solo para lanzar workflows, así que este token también puede escribir código en el repositorio; por eso vive solo en Vercel y caduca pronto. Si algún día quieres quitar ese riesgo, el workflow puede ir en un repositorio aparte, sin el código de la app.
 5. En Vercel → **Settings → Environment Variables** añade y vuelve a desplegar:
    - `GITHUB_DISPATCH_TOKEN`: el token del paso 4.
    - `VIDEO_INGEST_SECRET`: el mismo texto del paso 3.

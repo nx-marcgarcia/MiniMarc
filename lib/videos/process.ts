@@ -41,6 +41,10 @@ export type ProcessOutcome = 'listo' | 'enviado' | 'error' | 'omitido';
 const PLACEHOLDER_TITLES = new Set(['Reel de Instagram', 'Short de YouTube']);
 
 export const NOT_A_VIDEO_LINK = 'Este enlace no es de Instagram ni de YouTube';
+/** Instagram closed the secondary account's session: nothing works until Marc renews the cookies. */
+export const LOGIN_ERROR = 'Instagram pide renovar la sesión';
+/** Tries the cron makes on its own (Reintentar has no limit). */
+export const VIDEO_MAX_ATTEMPTS = 3;
 
 /** Por qué falló, dicho para Marc (sin detalle técnico). */
 export function failureText(err: unknown): string {
@@ -70,11 +74,15 @@ export async function processVideo(deps: ProcessDeps, itemId: string): Promise<P
   if (!item || item.area === 'trabajo' || item.data.processing === 'listo') return 'omitido';
   const video = videoFromLink(item.link);
   if (!video) {
-    await failVideo(deps, item, NOT_A_VIDEO_LINK);
+    // Nothing a retry could fix: the attempts are spent so the cron leaves it alone.
+    await failVideo(deps, { ...item, data: { ...item.data, attempts: VIDEO_MAX_ATTEMPTS } }, NOT_A_VIDEO_LINK);
     return 'error';
   }
   const attempts = Number(item.data.attempts ?? 0) + 1;
+  // A link moved by hand from Enlaces keeps its tracking parameters (or /p/): the clean one is
+  // what GitHub gets and what a later share is compared with.
   const current = await deps.items.updateItem(item.id, {
+    ...(video.url !== item.link && { link: video.url }),
     data: { ...withoutError(item.data), source: video.source, processing: 'pendiente', attempts },
   });
   try {

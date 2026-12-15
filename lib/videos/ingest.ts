@@ -8,9 +8,9 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { Item } from '@/lib/db/types';
 import { analyzeVideo } from './analyze';
-import { failureText, failVideo, finishVideo, type ProcessDeps } from './process';
+import { failureText, failVideo, finishVideo, LOGIN_ERROR, type ProcessDeps } from './process';
 
-export const LOGIN_ERROR = 'Instagram pide renovar la sesión';
+export { LOGIN_ERROR };
 const MAX_COVER_B64 = 400_000; // ≈ 300 KB of jpeg
 const DAY_MS = 86_400_000;
 
@@ -46,7 +46,8 @@ const json = (status: number, body: unknown) => Response.json(body, { status });
 
 async function pendingReel(deps: ProcessDeps, id: string): Promise<Item | null> {
   const item = (await deps.items.listItems({ type: 'video' })).find((i) => i.id === id && !i.deletedAt);
-  if (!item || item.area === 'trabajo' || item.data.source !== 'instagram' || item.data.processing === 'listo') return null;
+  // Only one waiting for the workflow: a late or repeated run never overwrites a finished or failed one.
+  if (!item || item.area === 'trabajo' || item.data.source !== 'instagram' || item.data.processing !== 'pendiente') return null;
   return item;
 }
 
@@ -69,7 +70,7 @@ export async function handleVideoIngest(req: Request, deps: IngestDeps): Promise
     } else if (body.reason === 'login') {
       const since = p.now().getTime() - DAY_MS;
       const told = (await p.items.listItems({ type: 'video' })).some(
-        (i) => i.id !== item.id && i.data.processingError === LOGIN_ERROR && Date.parse(i.updatedAt) >= since,
+        (i) => i.data.processingError === LOGIN_ERROR && Date.parse(i.updatedAt) >= since,
       );
       const saved = await p.items.updateItem(item.id, { data: { ...item.data, processing: 'error', processingError: LOGIN_ERROR } });
       if (!told) await p.notify({ kind: 'cookies', item: saved }).catch(() => undefined);

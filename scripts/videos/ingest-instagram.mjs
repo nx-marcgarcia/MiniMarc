@@ -21,7 +21,6 @@ const WORK = process.env.WORK_DIR || 'video-work';
 const GEMINI = 'https://generativelanguage.googleapis.com';
 const MAX_COVER_BYTES = 290_000;
 
-if (!/^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/.test(VIDEO_URL)) throw new Error('URL de Instagram no válida');
 
 async function ingest(body) {
   const res = await fetch(`${APP_URL}/api/videos/ingest`, {
@@ -54,7 +53,8 @@ function download() {
       '-o', join(WORK, 'video.%(ext)s'),
       VIDEO_URL,
     ],
-    { encoding: 'utf8', maxBuffer: 10_000_000 },
+    // Only what yt-dlp needs: never the Gemini key or the app's secret.
+    { encoding: 'utf8', maxBuffer: 10_000_000, env: { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C.UTF-8' } },
   );
   // yt-dlp's output names the URL, never the cookies; only the tail is printed.
   console.log((r.stderr || '').split('\n').slice(-5).join('\n'));
@@ -101,6 +101,8 @@ async function upload(path, mimeType, key) {
 }
 
 async function main() {
+  // Inside main: a bad URL is reported to the app (ok:false), so the video does not wait forever.
+  if (!/^https:\/\/www\.instagram\.com\/reel\/[A-Za-z0-9_-]+\/$/.test(VIDEO_URL)) throw new Error('URL de Instagram no válida');
   const key = env('GEMINI_API_KEY');
   if (!existsSync(COOKIES_FILE)) throw new Error('Faltan las cookies');
   const got = download();

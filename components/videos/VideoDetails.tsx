@@ -64,7 +64,7 @@ export function VideoDetails({ item, categories, onRetry, retrying }: VideoDetai
         <InsetList footer={state === 'error' ? (str(d.processingError) ?? 'No se ha podido procesar') : 'La IA lo está viendo. En un minuto tendrás aquí el resumen.'}>
           <div className="ui-row app-video__status">
             <span>{state === 'error' ? 'No se pudo procesar' : 'Procesando…'}</span>
-            {onRetry && (
+            {onRetry && state === 'error' && (
               <button type="button" className="app-btn app-btn--tint" disabled={retrying} onClick={() => onRetry(item)}>
                 {retrying ? 'Reintentando…' : 'Reintentar'}
               </button>

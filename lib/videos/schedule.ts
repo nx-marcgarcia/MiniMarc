@@ -25,9 +25,12 @@ export function withVideoProcessing(repo: ItemsRepo, schedule: (item: Item) => v
       return item;
     },
     async updateItem(id, patch) {
-      const item = await repo.updateItem(id, patch);
       const asked = patch.type === 'video' || (patch.data !== undefined && patch.data.processing === 'pendiente');
-      if (asked && isPending(item)) safe(item);
+      // Only a real change into pending: saving the sheet of a video that is still being processed
+      // (the form always sends its type) must not start a second workflow or analysis.
+      const before = asked ? (await repo.listItems({ type: 'video' })).find((i) => i.id === id) : undefined;
+      const item = await repo.updateItem(id, patch);
+      if (asked && isPending(item) && !(before && isPending(before))) safe(item);
       return item;
     },
   };
