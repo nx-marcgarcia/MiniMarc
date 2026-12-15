@@ -1,5 +1,6 @@
 'use client';
 
+import { VideoDetails } from '@/components/videos/VideoDetails';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition, type FormEvent, type TransitionStartFunction } from 'react';
 import { createStore } from '@/app/actions/captureFollowUp';
@@ -72,6 +73,10 @@ export type ItemSheetProps = {
   onComplete: (item: Item) => void;
   onArchive: (item: Item) => void;
   onDelete: (item: Item) => void;
+  /** Vídeos: the categories for the select, and «Reintentar» for one that failed or is stuck. */
+  videoCategories?: string[];
+  onRetryVideo?: (item: Item) => void;
+  retryingVideo?: boolean;
 };
 
 const FORM_ID = 'item-sheet-form';
@@ -254,7 +259,11 @@ function ItemForm(props: ItemFormProps) {
         />
       </InsetList>
 
-      {item?.link && (
+      {item && item.type === 'video' && type === 'video' && (
+        <VideoDetails item={item} categories={props.videoCategories ?? []} onRetry={props.onRetryVideo} retrying={props.retryingVideo} />
+      )}
+
+      {item?.link && item.type !== 'video' && (
         <InsetList header="Enlace">
           <LinkPreviewCard item={item} />
         </InsetList>

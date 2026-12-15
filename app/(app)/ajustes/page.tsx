@@ -6,11 +6,13 @@ import { ExportSection } from '@/components/ajustes/ExportSection';
 import { RestoreSection } from '@/components/ajustes/RestoreSection';
 import { SignOutButton } from '@/components/ajustes/SignOutButton';
 import { TokensSection } from '@/components/ajustes/TokensSection';
+import { VideosSection } from '@/components/ajustes/VideosSection';
 import { WeeklySection } from '@/components/ajustes/WeeklySection';
 import { InsetList, LargeTitle, Row } from '@/components/ui';
 import { madridToday } from '@/lib/actions/today';
 import { listApiTokens } from '@/lib/auth/tokens';
 import { readSettings } from '@/lib/cache/reads';
+import { readVideoCategories } from '@/lib/cache/videoReads';
 import { DEFAULT_REMINDER_TIMES } from '@/lib/db/settings';
 import { telegramFromEnv } from '@/lib/telegram/env';
 import { requireUser } from '@/lib/supabase/server';
@@ -64,6 +66,10 @@ export default function AjustesPage() {
         <Digest />
       </Suspense>
 
+      <Suspense fallback={<VideosSection extra={null} />}>
+        <Videos />
+      </Suspense>
+
       <Suspense fallback={<TokensSection tokens={null} today="" />}>
         <Tokens />
       </Suspense>
@@ -84,6 +90,10 @@ export default function AjustesPage() {
 async function Email() {
   const user = await requireUser();
   return <Row title="Correo" detail={user.email} />;
+}
+
+async function Videos() {
+  return <VideosSection extra={await readVideoCategories()} />;
 }
 
 async function Tokens() {

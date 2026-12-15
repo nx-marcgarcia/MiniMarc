@@ -6,6 +6,7 @@ import {
   BriefcaseIcon,
   DocIcon,
   PinIcon,
+  PlayIcon,
   ScaleIcon,
   BookIcon,
   CaptureIcon,
@@ -68,6 +69,7 @@ const SIDEBAR: { header?: string; links: SidebarLink[] }[] = [
     links: [
       { key: 'libros', label: 'Libros', href: '/libros', icon: <BookIcon /> },
       { key: 'enlaces', label: 'Enlaces', href: '/enlaces', icon: <GlobeIcon /> },
+      { key: 'videos', label: 'Vídeos', href: '/videos', icon: <PlayIcon /> },
     ],
   },
   {

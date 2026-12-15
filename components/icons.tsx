@@ -364,3 +364,13 @@ export function PinIcon() {
     </svg>
   );
 }
+
+export function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...line}>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <path d="M10 8.6v6.8l5.6-3.4z" />
+    </svg>
+  );
+}
+

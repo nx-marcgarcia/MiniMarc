@@ -181,7 +181,7 @@ export async function readListCounts() {
   cacheLife('userData');
   const { userId, deps } = await sessionDeps();
   tagUserData(userId, ['items']);
-  const [ideas, notas, compras, regalos, libros, enlaces, candidaturas, decisiones, documentos, lugares] = await Promise.all([
+  const [ideas, notas, compras, regalos, libros, enlaces, candidaturas, decisiones, documentos, lugares, videos] = await Promise.all([
     listByType(deps, 'idea'),
     listByType(deps, 'nota'),
     listByType(deps, 'compra'),
@@ -192,6 +192,7 @@ export async function readListCounts() {
     listByType(deps, 'decision'),
     listByType(deps, 'documento'),
     listByType(deps, 'lugar'),
+    listByType(deps, 'video'),
   ]);
   return {
     ideas: ideas.length,
@@ -203,6 +204,7 @@ export async function readListCounts() {
     decisiones: decisiones.length,
     documentos: documentos.length,
     lugares: lugares.length,
+    videos: videos.length,
     // Books still to read or being read; the read ones are a record, not a to-do.
     libros: libros.filter((b) => b.readingState !== 'leido').length,
   };

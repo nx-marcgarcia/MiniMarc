@@ -132,6 +132,7 @@ const DATA_FIELDS: Partial<Record<ItemType, FieldSpec[]>> = {
     { key: 'recommendedBy', kind: 'text' },
     { key: 'rating', kind: 'int', error: 'La valoración va de 1 a 5.' },
   ],
+  video: [{ key: 'category', kind: 'text' }],
   candidatura: [
     { key: 'company', kind: 'text' },
     { key: 'role', kind: 'text' },

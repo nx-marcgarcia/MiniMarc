@@ -40,6 +40,7 @@ export const PALETTE_ACTIONS: PaletteAction[] = [
   go('candidaturas', 'Candidaturas', '/candidaturas', ['trabajo', 'empleo', 'cv', 'entrevista', 'oferta']),
   go('libros', 'Libros', '/libros', ['leer']),
   go('enlaces', 'Enlaces', '/enlaces', ['links', 'ver más tarde']),
+  go('videos', 'Vídeos', '/videos', ['reels', 'shorts', 'instagram', 'youtube', 'recetas', 'trucos']),
   go('ideas', 'Ideas', '/ideas'),
   go('notas', 'Notas', '/notas'),
   go('archivo', 'Archivo', '/archivo', ['hecho', 'terminado', 'logbook']),
