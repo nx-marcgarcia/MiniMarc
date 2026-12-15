@@ -7,6 +7,7 @@ import { createSupabasePeopleRepo } from '@/lib/db/people';
 import { revalidateUser } from '@/lib/cache/server';
 import { withServerPreviews } from '@/lib/links/server';
 import { withServerBookInfo } from '@/lib/books/server';
+import { withServerVideos } from '@/lib/videos/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { DEFAULT_TZ } from '@/lib/time';
 import type { CaptureRouteDeps } from './handler';
@@ -19,7 +20,7 @@ export const captureRouteDeps: CaptureRouteDeps = {
     const admin = createAdminClient();
     return {
       ai: createGeminiProvider(),
-      items: withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(admin, { userId }), userId), userId),
+      items: withServerVideos(withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(admin, { userId }), userId), userId), userId),
       people: createSupabasePeopleRepo(admin, { userId }),
       ...brainDeps(admin, { userId }),
       calendar: () => calendarGatewayFor(userId),

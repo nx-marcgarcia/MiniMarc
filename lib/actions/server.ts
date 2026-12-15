@@ -7,6 +7,7 @@ import { createSupabasePeopleRepo } from '@/lib/db/people';
 import { createSupabaseProjectsRepo } from '@/lib/db/projects';
 import { withServerPreviews } from '@/lib/links/server';
 import { withServerBookInfo } from '@/lib/books/server';
+import { withServerVideos } from '@/lib/videos/server';
 import { createClient, requireUser } from '@/lib/supabase/server';
 import type { ActionDeps } from './items';
 import { createActionRunner } from './run';
@@ -22,7 +23,7 @@ export async function sessionDeps(): Promise<{ userId: string; deps: ActionDeps 
     userId: user.id,
     deps: {
       // A save that sets a link fetches its preview after the response.
-      items: withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(client), user.id), user.id),
+      items: withServerVideos(withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(client), user.id), user.id), user.id),
       people: createSupabasePeopleRepo(client),
       projects: createSupabaseProjectsRepo(client),
       // Timed tasks ↔ "Tareas" calendar. Reads the Google credentials only when there is an

@@ -270,7 +270,8 @@ export const ITEM_TYPES = {
     plural: 'Vídeos',
     icon: 'play',
     fields: z.strictObject({
-      source: z.enum(['instagram', 'youtube']),
+      /** De dónde es. Opcional: «Mover a → Vídeo» empieza sin campos; el procesado lo saca del enlace. */
+      source: z.enum(['instagram', 'youtube']).optional(),
       /** Una de las categorías (lib/videos/url.ts más las de Ajustes); la elige la IA. */
       category: text.optional(),
       /** Cuenta de Instagram o canal de YouTube. */

@@ -217,6 +217,8 @@ describe('video', () => {
   it('empieza pendiente, sin intentos, y rechaza claves desconocidas', () => {
     expect(parseItemData('video', { source: 'youtube' })).toEqual({ source: 'youtube', processing: 'pendiente', attempts: 0 });
     expect(() => parseItemData('video', { source: 'youtube', foo: 1 })).toThrow();
+    // «Mover a → Vídeo» empieza sin campos.
+    expect(parseItemData('video', {})).toEqual({ processing: 'pendiente', attempts: 0 });
     expect(defaultStatus('video')).toBe('guardado');
     expect(isOpen({ type: 'video', status: 'probado' })).toBe(true);
   });

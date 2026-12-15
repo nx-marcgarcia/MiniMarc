@@ -5,6 +5,7 @@ import { createSupabaseItemsRepo } from '@/lib/db/items';
 import { createSupabasePeopleRepo } from '@/lib/db/people';
 import { withServerPreviews } from '@/lib/links/server';
 import { withServerBookInfo } from '@/lib/books/server';
+import { withServerVideos } from '@/lib/videos/server';
 import { createClient, requireUser } from '@/lib/supabase/server';
 import { DEFAULT_TZ } from '@/lib/time';
 import type { CaptureDeps } from './pipeline';
@@ -16,7 +17,7 @@ export async function sessionCaptureDeps(): Promise<CaptureDeps> {
   const client = await createClient();
   return {
     ai: createGeminiProvider(),
-    items: withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(client), user.id), user.id),
+    items: withServerVideos(withServerBookInfo(withServerPreviews(createSupabaseItemsRepo(client), user.id), user.id), user.id),
     people: createSupabasePeopleRepo(client),
     ...brainDeps(client),
     calendar: () => getCalendarGateway(),

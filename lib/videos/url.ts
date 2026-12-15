@@ -66,7 +66,18 @@ export function findVideoUrl(text: string): VideoUrl | null {
   return null;
 }
 
-/** El id de YouTube de un Short guardado, o el código de Instagram, desde el enlace del elemento. */
+/**
+ * El vídeo de un elemento por su enlace, para procesarlo. Acepta también un vídeo normal de
+ * YouTube (watch, youtu.be, live): llega así cuando Marc mueve un Enlace a Vídeos a mano.
+ */
 export function videoFromLink(link: string | null): VideoUrl | null {
-  return link ? parseVideoUrl(link) : null;
+  if (!link) return null;
+  const v = parseVideoUrl(link);
+  if (v) return v;
+  const u = parse(link);
+  if (!u || !isPlainYouTube(link)) return null;
+  const host = hostOf(u);
+  const segs = u.pathname.split('/').filter(Boolean);
+  const id = host === 'youtu.be' ? segs[0] : segs[0]?.toLowerCase() === 'live' ? segs[1] : u.searchParams.get('v');
+  return id && /^[A-Za-z0-9_-]+$/.test(id) ? { source: 'youtube', id, url: link } : null;
 }

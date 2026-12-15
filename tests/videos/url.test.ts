@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findVideoUrl, isPlainYouTube, parseVideoUrl, VIDEO_CATEGORIES } from '@/lib/videos/url';
+import { findVideoUrl, isPlainYouTube, parseVideoUrl, VIDEO_CATEGORIES, videoFromLink } from '@/lib/videos/url';
 
 const reel = (id: string) => ({ source: 'instagram', id, url: `https://www.instagram.com/reel/${id}/` });
 const short = (id: string) => ({ source: 'youtube', id, url: `https://www.youtube.com/shorts/${id}` });
@@ -46,6 +46,17 @@ describe('isPlainYouTube', () => {
     expect(isPlainYouTube('https://www.youtube.com/live/abc')).toBe(true);
     expect(isPlainYouTube('https://www.youtube.com/shorts/abc')).toBe(false);
     expect(isPlainYouTube('https://example.com')).toBe(false);
+  });
+});
+
+describe('videoFromLink', () => {
+  it('acepta un Short, un reel y también un vídeo normal de YouTube (movido a mano)', () => {
+    expect(videoFromLink('https://www.youtube.com/shorts/abc')).toMatchObject({ source: 'youtube', id: 'abc' });
+    expect(videoFromLink('https://www.youtube.com/watch?v=xyz&t=3')).toMatchObject({ source: 'youtube', id: 'xyz' });
+    expect(videoFromLink('https://youtu.be/xyz')).toMatchObject({ source: 'youtube', id: 'xyz' });
+    expect(videoFromLink('https://www.instagram.com/reel/X1/')).toMatchObject({ source: 'instagram', id: 'X1' });
+    expect(videoFromLink('https://example.com/v')).toBeNull();
+    expect(videoFromLink(null)).toBeNull();
   });
 });
 
