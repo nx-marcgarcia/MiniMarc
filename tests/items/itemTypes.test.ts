@@ -15,7 +15,7 @@ import {
 
 describe('registro de tipos', () => {
   it('incluye los tipos de siempre, enlace, nota y candidatura', () => {
-    expect([...ITEM_TYPE_IDS].sort()).toEqual(['candidatura', 'compra', 'decision', 'documento', 'enlace', 'idea', 'libro', 'lugar', 'nota', 'regalo', 'tarea']);
+    expect([...ITEM_TYPE_IDS].sort()).toEqual(['candidatura', 'compra', 'decision', 'documento', 'enlace', 'idea', 'libro', 'lugar', 'nota', 'regalo', 'tarea', 'video']);
   });
 
   it.each(ITEM_TYPE_IDS)('%s tiene nombre, icono, estados coherentes y vista por defecto', (id) => {
@@ -210,5 +210,14 @@ describe('closedLabel', () => {
     expect(closedLabel({ type: 'compra', status: 'comprado', archived: false })).toBe('Comprado');
     expect(closedLabel({ type: 'tarea', status: 'hecha', archived: false })).toBe('Hecha');
     expect(closedLabel({ type: 'tarea', status: 'pendiente', archived: true })).toBe('Archivado');
+  });
+});
+
+describe('video', () => {
+  it('empieza pendiente, sin intentos, y rechaza claves desconocidas', () => {
+    expect(parseItemData('video', { source: 'youtube' })).toEqual({ source: 'youtube', processing: 'pendiente', attempts: 0 });
+    expect(() => parseItemData('video', { source: 'youtube', foo: 1 })).toThrow();
+    expect(defaultStatus('video')).toBe('guardado');
+    expect(isOpen({ type: 'video', status: 'probado' })).toBe(true);
   });
 });

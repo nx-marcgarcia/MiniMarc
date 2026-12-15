@@ -34,6 +34,7 @@ export type SearchGroupKey =
   | 'decisiones'
   | 'documentos'
   | 'lugares'
+  | 'videos'
   | 'personas'
   | 'sin-clasificar'
   | 'sin-clasificar-trabajo'
@@ -95,6 +96,7 @@ const LABELS: Record<SearchGroupKey, string> = {
   decisiones: 'Decisiones',
   documentos: 'Documentos',
   lugares: 'Lugares',
+  videos: 'Vídeos',
   personas: 'Personas',
   'sin-clasificar': 'Bandeja',
   'sin-clasificar-trabajo': 'Bandeja · Trabajo',
@@ -104,7 +106,7 @@ const LABELS: Record<SearchGroupKey, string> = {
 
 const ORDER = Object.keys(LABELS) as SearchGroupKey[];
 
-const TYPE_GROUP = { idea: 'ideas', compra: 'compras', regalo: 'regalos', libro: 'libros', enlace: 'enlaces', nota: 'notas', candidatura: 'candidaturas', decision: 'decisiones', documento: 'documentos', lugar: 'lugares' } as const;
+const TYPE_GROUP = { idea: 'ideas', compra: 'compras', regalo: 'regalos', libro: 'libros', enlace: 'enlaces', nota: 'notas', candidatura: 'candidaturas', decision: 'decisiones', documento: 'documentos', lugar: 'lugares', video: 'videos' } as const;
 
 /** Where an item goes. No area counts as Personal; Trabajo always has its own group. */
 function groupOf(item: Item): Exclude<SearchGroupKey, 'personas'> {

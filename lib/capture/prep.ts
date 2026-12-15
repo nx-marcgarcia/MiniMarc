@@ -9,6 +9,7 @@
 import type { Priority } from '@/lib/db/types';
 import type { ItemTypeId } from '@/lib/items/itemTypes';
 import { safeHref } from '@/lib/links/linkify';
+import { parseVideoUrl } from '@/lib/videos/url';
 
 export interface Shortcuts {
   /** El texto sin los atajos. */
@@ -110,6 +111,9 @@ export function guessFromLink(text: string, userStores: { name: string; domain: 
   for (const s of userStores) {
     if (s.domain && is(s.domain)) return link('compra', { store: { name: s.name, domain: s.domain } });
   }
+  // Un reel o un Short va a Vídeos, con la URL limpia (para reconocerlo si se comparte otra vez).
+  const video = parseVideoUrl(url);
+  if (video) return { url: video.url, type: 'video', tags: [] };
   if (is('youtube.com') || host === 'youtu.be') return link('enlace', { linkKind: path.startsWith('/shorts/') ? 'short' : 'video' });
   if (is('tiktok.com')) return link('enlace', { linkKind: 'short' });
   if (is('instagram.com')) return link('enlace', { linkKind: /^\/reels?\//.test(path) ? 'short' : 'articulo' });

@@ -60,6 +60,11 @@ describe('parseShortcuts', () => {
 });
 
 describe('guessFromLink', () => {
+  it('un reel o un Short es un vídeo, con la URL limpia', () => {
+    expect(guessFromLink('https://www.instagram.com/reel/X1/?igsh=1')).toEqual({ url: 'https://www.instagram.com/reel/X1/', type: 'video', tags: [] });
+    expect(guessFromLink('https://youtube.com/shorts/abc?si=2')).toEqual({ url: 'https://www.youtube.com/shorts/abc', type: 'video', tags: [] });
+  });
+
   it('un texto que no es solo un enlace no se adivina', () => {
     expect(guessFromLink('mira esto https://youtube.com/watch?v=1')).toBeNull();
     expect(guessFromLink('comprar leche')).toBeNull();
@@ -69,9 +74,7 @@ describe('guessFromLink', () => {
   it.each([
     ['https://www.youtube.com/watch?v=abc', 'enlace', 'video'],
     ['https://youtu.be/abc', 'enlace', 'video'],
-    ['https://www.youtube.com/shorts/abc', 'enlace', 'short'],
     ['https://www.tiktok.com/@x/video/1', 'enlace', 'short'],
-    ['https://www.instagram.com/reel/abc/', 'enlace', 'short'],
     ['https://x.com/user/status/1', 'enlace', 'hilo'],
     ['https://twitter.com/user/status/1', 'enlace', 'hilo'],
     ['https://github.com/vercel/next.js', 'enlace', 'herramienta'],

@@ -46,6 +46,7 @@ const TYPE_OPTIONS: { value: ItemType; label: string }[] = [
   { value: 'decision', label: 'Decisiones' },
   { value: 'documento', label: 'Documentos' },
   { value: 'lugar', label: 'Lugares' },
+  { value: 'video', label: 'Vídeos' },
 ];
 
 /** An own field of the item as the input's default value ("" when it has none). */

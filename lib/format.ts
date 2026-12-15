@@ -74,6 +74,8 @@ export function destinationLabel(
       return 'Documentos';
     case 'lugar':
       return 'Lugares';
+    case 'video':
+      return 'Vídeos';
   }
 }
 

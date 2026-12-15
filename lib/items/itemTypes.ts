@@ -265,6 +265,41 @@ export const ITEM_TYPES = {
     hasCheck: false,
     defaultView: 'list',
   },
+  video: {
+    label: 'Vídeo',
+    plural: 'Vídeos',
+    icon: 'play',
+    fields: z.strictObject({
+      source: z.enum(['instagram', 'youtube']),
+      /** Una de las categorías (lib/videos/url.ts más las de Ajustes); la elige la IA. */
+      category: text.optional(),
+      /** Cuenta de Instagram o canal de YouTube. */
+      author: text.optional(),
+      /** La descripción del post, tal cual. */
+      caption: z.string().optional(),
+      durationSec: z.number().int().nonnegative().optional(),
+      /** Lo que hay que saber sin ver el vídeo: qué es, cómo se hace, cantidades, tiempos, trucos. */
+      summary: z.string().optional(),
+      isRecipe: z.boolean().optional(),
+      ingredients: z.array(z.string()).optional(),
+      steps: z.array(z.string()).optional(),
+      /** Lo que se dice y el texto en pantalla, en su idioma. */
+      transcript: z.string().optional(),
+      /** El procesado con la IA (lib/videos/process.ts). La portada es la primera foto del item. */
+      processing: z.enum(['pendiente', 'listo', 'error']).default('pendiente'),
+      processingError: z.string().optional(),
+      attempts: z.number().int().nonnegative().default(0),
+      /** ISO: cuándo terminó el procesado. */
+      processedAt: z.string().optional(),
+    }),
+    // «Lo he probado» no cierra: un vídeo probado se sigue buscando igual.
+    states: states(['guardado', 'Guardado'], ['probado', 'Lo he probado']),
+    initialState: 'guardado',
+    doneStates: [],
+    completeState: 'probado',
+    hasCheck: false,
+    defaultView: 'cards',
+  },
 } as const satisfies Record<string, ItemTypeDef>;
 
 export type ItemTypeId = keyof typeof ITEM_TYPES;
