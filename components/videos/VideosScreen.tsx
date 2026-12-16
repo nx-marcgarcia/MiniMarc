@@ -12,7 +12,7 @@ import { settle, type ActionResult } from '@/lib/actions/result';
 import type { Item } from '@/lib/db/types';
 import type { PhotoMap } from '@/lib/photos/view';
 import { VIDEO_SOURCE_LABEL, type VideoSource } from '@/lib/videos/url';
-import { categoriesIn, filterVideos, tagsIn, videoCategory, type VideoFilter } from '@/lib/videos/view';
+import { categoriesIn, filterVideos, tagsIn, videoCategory, videoSource, type VideoFilter } from '@/lib/videos/view';
 
 type ToastState = NonNullable<ToastProps['toast']>;
 
@@ -29,8 +29,9 @@ export type VideosScreenProps = {
 };
 
 /**
- * Vídeos: a grid of covers (9:16), newest first, with search, category chips, source and tags. A
- * video being processed says so on its cover. Tapping one opens its sheet: the summary, the recipe,
+ * Vídeos: a list of cards (small 9:16 cover, title, the start of the summary, category · source ·
+ * author and tags), newest first, with search, category chips, source and tags. A
+ * video being processed says so on its card. Tapping one opens its sheet: the summary, the recipe,
  * the player and the transcript, plus the usual edit (title, category, tags, Mover a…).
  */
 export function VideosScreen({ items, photos, categories, openId }: VideosScreenProps) {
@@ -109,6 +110,15 @@ export function VideosScreen({ items, photos, categories, openId }: VideosScreen
     router.refresh();
   }
 
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  const sourceLabel = (item: Item) => {
+    const s = videoSource(item);
+    return s ? VIDEO_SOURCE_LABEL[s] : null;
+  };
+  const authorLabel = (item: Item) => {
+    const a = str(item.data.author);
+    return a && videoSource(item) === 'instagram' && !a.startsWith('@') ? `@${a}` : a;
+  };
   const status = (item: Item) => (item.data.processing === 'pendiente' ? 'Procesando…' : item.data.processing === 'error' ? 'No se pudo procesar' : null);
 
   return (
@@ -125,7 +135,7 @@ export function VideosScreen({ items, photos, categories, openId }: VideosScreen
           />
         </div>
 
-        {(cats.length > 1 || sources.length > 1 || tags.length > 0) && (
+        {(cats.length > 1 || sources.length > 1 || tags.length > 1) && (
           <div className="app-chips app-videos__filters">
             {cats.length > 1 && (
               <>
@@ -145,7 +155,7 @@ export function VideosScreen({ items, photos, categories, openId }: VideosScreen
                   {VIDEO_SOURCE_LABEL[s]}
                 </button>
               ))}
-            {tags.length > 0 && (
+            {tags.length > 1 && (
               <select className="app-chip" aria-label="Etiqueta" value={filter.tag ?? ''} onChange={(e) => set({ tag: e.target.value || null })}>
                 <option value="">Todas las etiquetas</option>
                 {tags.map((t) => (
@@ -159,14 +169,15 @@ export function VideosScreen({ items, photos, categories, openId }: VideosScreen
         )}
 
         {shown.length > 0 ? (
-          <ul className="app-videos__grid">
+          <ul className="app-videos__list">
             {shown.map((item) => {
               const cover = photos[item.id]?.[0]?.url;
               const note = status(item);
-              const category = videoCategory(item);
+              const summary = str(item.data.summary);
+              const meta = [videoCategory(item), sourceLabel(item), authorLabel(item)].filter(Boolean).join(' · ');
               return (
                 <li key={item.id}>
-                  <button type="button" className="app-videos__card" onClick={() => open(item)}>
+                  <button type="button" className="app-videos__card ui-glass" onClick={() => open(item)}>
                     <span className="app-videos__cover">
                       {cover ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed URL of a private photo, no optimizer
@@ -176,10 +187,14 @@ export function VideosScreen({ items, photos, categories, openId }: VideosScreen
                           <PlayIcon />
                         </span>
                       )}
-                      {note && <span className="app-videos__badge">{note}</span>}
                     </span>
-                    <span className="app-videos__title">{item.title}</span>
-                    {category && <span className="app-videos__category">{category}</span>}
+                    <span className="app-videos__body">
+                      <span className="app-videos__title">{item.title}</span>
+                      {summary && !note && <span className="app-videos__summary">{summary}</span>}
+                      {note && <span className={`app-videos__badge${item.data.processing === 'error' ? ' app-videos__badge--error' : ''}`}>{note}</span>}
+                      {meta && <span className="app-videos__meta">{meta}</span>}
+                      {item.tags.length > 0 && <span className="app-videos__tags">{item.tags.map((t) => `#${t}`).join(' ')}</span>}
+                    </span>
                   </button>
                 </li>
               );

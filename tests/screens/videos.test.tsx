@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { VideosScreen } from '@/components/videos/VideosScreen';
 import { ok } from '@/lib/actions/result';
@@ -42,8 +42,10 @@ const ui = (openId?: string) => (
   <VideosScreen items={items} photos={{ bowl: [{ id: 'p', url: 'https://storage/bowl.jpg', width: null, height: null }] }} categories={videoCategories([])} openId={openId} />
 );
 
-test('cuadrícula de portadas, lo más nuevo primero, con su categoría y lo que se está procesando', () => {
+test('tarjetas con portada, lo más nuevo primero, con su resumen, categoría y lo que se está procesando', () => {
   const { container } = renderScreen(ui());
+  expect(screen.getByText('Pollo a la airfryer 12 min a 200 °C.')).toBeTruthy();
+  expect(screen.getByText('Fit · Instagram · @fitcocina')).toBeTruthy();
   const titles = [...container.querySelectorAll('.app-videos__title')].map((e) => e.textContent);
   expect(titles).toEqual(['Reel de Instagram', 'Limpiar los faros', 'Bowl proteico de pollo', 'Short de YouTube']);
   expect(container.querySelector('img[src="https://storage/bowl.jpg"]')).not.toBeNull();
@@ -63,9 +65,14 @@ test('filtra por categoría y busca por lo que se dice', async () => {
 test('la ficha enseña el resumen, los ingredientes, los pasos y el vídeo', async () => {
   const { user } = renderScreen(ui());
   await user.click(screen.getByRole('button', { name: /Bowl proteico de pollo/ }));
-  expect(await screen.findByText('Pollo a la airfryer 12 min a 200 °C.')).toBeTruthy();
+  const sheet = within(await screen.findByRole('dialog'));
+  expect(sheet.getByText('Pollo a la airfryer 12 min a 200 °C.')).toBeTruthy();
   expect(screen.getByText('200 g de pechuga')).toBeTruthy();
   expect(screen.getByText('Airfryer 12 min')).toBeTruthy();
+  // The player only loads when asked for; the header shows the author and the category.
+  expect(screen.queryByTitle('Vídeo: Bowl proteico de pollo')).toBeNull();
+  expect(screen.getByText('@fitcocina')).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Ver el vídeo' }));
   expect(screen.getByTitle('Vídeo: Bowl proteico de pollo').getAttribute('src')).toBe('https://www.instagram.com/reel/X1/embed/');
   expect(screen.getByText('Transcripción completa')).toBeTruthy();
   expect((screen.getByRole('combobox', { name: 'Categoría' }) as HTMLSelectElement).value).toBe('Fit');

@@ -260,7 +260,7 @@ function ItemForm(props: ItemFormProps) {
       </InsetList>
 
       {item && item.type === 'video' && type === 'video' && (
-        <VideoDetails item={item} categories={props.videoCategories ?? []} onRetry={props.onRetryVideo} retrying={props.retryingVideo} />
+        <VideoDetails item={item} categories={props.videoCategories ?? []} cover={photos?.[0]?.url} onRetry={props.onRetryVideo} retrying={props.retryingVideo} />
       )}
 
       {item?.link && item.type !== 'video' && (
@@ -277,7 +277,8 @@ function ItemForm(props: ItemFormProps) {
         </InsetList>
       )}
 
-      {item && !nested && (
+      {/* A video's only photo is its cover, already in its header. */}
+      {item && !nested && item.type !== 'video' && (
         <InsetList header="Fotos">
           <ItemPhotos itemId={item.id} photos={photos ?? []} />
         </InsetList>
