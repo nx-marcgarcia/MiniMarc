@@ -380,7 +380,7 @@ export async function readParaHoy() {
     createSupabaseRelationsRepo(client).listAll().catch(() => []),
   ]);
   // `sent: []`: the block shows what is pending, also what a Telegram notice already mentioned.
-  return pickForToday(findCandidates({ now, tz: settings.tz, items, upcoming, sent: [], relations }));
+  return pickForToday(findCandidates({ now, tz: settings.tz, items, upcoming, sent: [], relations, muted: settings.mutedKinds }));
 }
 
 /** Hoy's "elegir" blocks: the day's priority, the short tasks and the list to choose from (the area filter applies to the last two). */

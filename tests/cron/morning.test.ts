@@ -124,6 +124,7 @@ function fakeSettings(initial: Partial<Settings> = {}, fail = false) {
     reminderTimes: [],
     skipHolidays: true,
     lastSlot: null,
+    mutedKinds: [],
     ...initial,
   };
   const repo: SettingsRepo = {

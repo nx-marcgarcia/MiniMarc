@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { SettingsRepo } from '@/lib/db/settings';
 import { cleanTimes } from '@/lib/db/settings';
+import { MUTABLE_KINDS } from '@/lib/resurfacing/messages';
 import { WINDOW_END_HOUR, WINDOW_START_HOUR } from '@/lib/resurfacing/window';
 import { UserError } from './result';
 
@@ -17,6 +18,7 @@ const inputSchema = z.object({
   notifyTelegram: z.boolean().optional(),
   skipHolidays: z.boolean().optional(),
   reminderTimes: z.array(z.string()).optional(),
+  mutedKinds: z.array(z.string()).optional(),
 });
 
 const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
@@ -24,7 +26,7 @@ const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
 export async function updateNotifications(repo: SettingsRepo, input: unknown): Promise<void> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) throw new UserError('Esos ajustes no son válidos.');
-  const { notifyPush, notifyTelegram, skipHolidays, reminderTimes } = parsed.data;
+  const { notifyPush, notifyTelegram, skipHolidays, reminderTimes, mutedKinds } = parsed.data;
 
   const patch: Parameters<SettingsRepo['update']>[0] = {};
   if (notifyPush !== undefined) patch.notifyPush = notifyPush;
@@ -43,6 +45,11 @@ export async function updateNotifications(repo: SettingsRepo, input: unknown): P
       }
     }
     patch.reminderTimes = cleanTimes(reminderTimes);
+  }
+
+  if (mutedKinds !== undefined) {
+    if (mutedKinds.some((k) => !(MUTABLE_KINDS as string[]).includes(k))) throw new UserError('Ese tipo de aviso no existe.');
+    patch.mutedKinds = [...new Set(mutedKinds)].sort();
   }
 
   if (Object.keys(patch).length === 0) throw new UserError('No hay nada que guardar.');

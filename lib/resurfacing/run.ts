@@ -144,7 +144,7 @@ export async function runResurfacing(deps: ResurfaceDeps): Promise<ResurfaceResu
 
   const today = madridDateTime(deps.now, tz).date;
   const upcoming = await deps.people.upcomingDates(today, DATE_WINDOW_DAYS);
-  const pick = pickCandidate(findCandidates({ now: deps.now, tz, items, upcoming, sent: await recentEvents(deps), relations: await relationsOf(deps) }), recentKinds(sent));
+  const pick = pickCandidate(findCandidates({ now: deps.now, tz, items, upcoming, sent: await recentEvents(deps), relations: await relationsOf(deps), muted: s.mutedKinds }), recentKinds(sent));
   if (!pick) {
     result.reminder = 'nothing';
     return result;
@@ -163,7 +163,7 @@ export async function deliverBriefing(deps: ResurfaceDeps, digest: Digest): Prom
     if (!s.notifyTelegram || !deps.telegram) return { rescued: false };
     const today = madridDateTime(deps.now, s.tz).date;
     const [items, upcoming, sent, relations] = await Promise.all([deps.items.listItems(), deps.people.upcomingDates(today, DATE_WINDOW_DAYS), recentEvents(deps), relationsOf(deps)]);
-    const all = findCandidates({ now: deps.now, tz: s.tz, items, upcoming, sent, relations });
+    const all = findCandidates({ now: deps.now, tz: s.tz, items, upcoming, sent, relations, muted: s.mutedKinds });
     // Something forgotten beats a repeat of what the day's lines already say.
     const rescued = pickCandidate(all.filter((c) => !c.urgent), recentKinds(sent)) ?? null;
     const lines = briefingLines(digest, rescued);

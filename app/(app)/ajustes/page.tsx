@@ -115,6 +115,7 @@ async function Digest() {
         skipHolidays={settings.skipHolidays}
         reminderTimes={settings.reminderTimes.length ? settings.reminderTimes : [...DEFAULT_REMINDER_TIMES]}
         telegramConfigured={telegramFromEnv(process.env) !== null}
+        mutedKinds={settings.mutedKinds}
       />
     </>
   );

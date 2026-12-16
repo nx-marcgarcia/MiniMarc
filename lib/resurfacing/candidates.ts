@@ -101,6 +101,8 @@ export interface CandidateInput {
   sent: ResurfacingEvent[];
   /** Pairs of related items (0015); absent or empty before it. */
   relations?: { aId: string; bId: string }[];
+  /** Kinds Marc turned off in Ajustes (0020): never proposed. */
+  muted?: readonly string[];
 }
 
 /** Something forgotten whose company moved this week comes back with that reason, a bit earlier. */
@@ -120,8 +122,9 @@ export function findCandidates(input: CandidateInput): Candidate[] {
   const recent = new Set(input.sent.filter((e) => now.getTime() - Date.parse(e.sentAt) < REPEAT_AFTER_DAYS * DAY).map((e) => e.subject));
   const out: (Candidate & { since: string })[] = [];
 
+  const muted = new Set(input.muted ?? []);
   const add = (kind: CandidateKind, subject: string, itemId: string | null, title: string, detail: string, since: string, href: string, snoozeCount = 0) => {
-    if (recent.has(subject)) return;
+    if (recent.has(subject) || muted.has(kind)) return;
     out.push({ subject, itemId, kind, urgent: RANK[kind] <= URGENT_UP_TO, rank: RANK[kind], title, href, detail, since, askArchive: snoozeCount >= SNOOZES_BEFORE_ASKING });
   };
 

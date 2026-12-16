@@ -52,3 +52,13 @@ describe('updateNotifications', () => {
     expect(updates).toEqual([{ notifyPush: false }]);
   });
 });
+
+describe('qué te recuerdo', () => {
+  it('guarda los tipos apagados ordenados y sin repetir; rechaza los que no existen o «Ahora»', async () => {
+    const { r, updates } = repo();
+    await updateNotifications(r, { mutedKinds: ['libro_pendiente', 'enlace_olvidado', 'libro_pendiente'] });
+    expect(updates).toEqual([{ mutedKinds: ['enlace_olvidado', 'libro_pendiente'] }]);
+    await expect(updateNotifications(r, { mutedKinds: ['con_hora'] })).rejects.toThrow(UserError);
+    await expect(updateNotifications(r, { mutedKinds: ['inventado'] })).rejects.toThrow(/no existe/);
+  });
+});

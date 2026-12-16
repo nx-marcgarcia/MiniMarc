@@ -50,6 +50,8 @@ export interface Settings {
   skipHolidays: boolean;
   /** "YYYY-MM-DD HH:mm" of the last reminder slot sent, so a repeated cron run sends nothing twice. */
   lastSlot: string | null;
+  /** Kinds of notice Marc turned off (0020); empty = all on. */
+  mutedKinds: string[];
 }
 
 export type SettingsPatch = Partial<Settings>;
@@ -75,11 +77,14 @@ const COLUMNS = {
   reminderTimes: 'reminder_times',
   skipHolidays: 'skip_holidays',
   lastSlot: 'last_slot',
+  mutedKinds: 'muted_kinds',
 } as const satisfies Record<keyof Settings, string>;
 
 const SELECT = Object.values(COLUMNS).join(', ');
+/** Columns before 0020_avisos_tipos.sql. */
+const SELECT_BEFORE_0020 = Object.values(COLUMNS).filter((c) => c !== 'muted_kinds').join(', ');
 /** Columns before 0013_resurfacing.sql. */
-const SELECT_BEFORE_0013 = Object.values(COLUMNS).filter((c) => !c.startsWith('notify_') && !['reminder_times', 'skip_holidays', 'last_slot'].includes(c)).join(', ');
+const SELECT_BEFORE_0013 = Object.values(COLUMNS).filter((c) => !c.startsWith('notify_') && !['reminder_times', 'skip_holidays', 'last_slot', 'muted_kinds'].includes(c)).join(', ');
 /** Columns before 0007_weekly.sql: read when that migration is not applied yet. */
 const SELECT_BEFORE_0007 = ['digest_hour', 'tz', 'last_digest_date', 'last_digest_headline', 'last_digest_headline_date'].join(', ');
 
@@ -109,6 +114,7 @@ function rowToSettings(row: Record<string, unknown>): Settings {
     reminderTimes: row.last_slot === undefined ? [] : cleanTimes(row.reminder_times),
     skipHolidays: row.skip_holidays === undefined ? true : Boolean(row.skip_holidays),
     lastSlot: (row.last_slot as string | null) ?? null,
+    mutedKinds: Array.isArray(row.muted_kinds) ? row.muted_kinds.filter((k): k is string => typeof k === 'string') : [],
   };
 }
 
@@ -123,7 +129,8 @@ export function defaultTz(): string {
 export function createSettingsRepo(client: SupabaseClient, userId: string): SettingsRepo {
   async function read(): Promise<Settings | null> {
     let res = await client.from('settings').select(SELECT).eq('user_id', userId).maybeSingle();
-    // 42703 = undefined column: 0013 not applied yet, and then maybe 0007 neither.
+    // 42703 = undefined column: 0020 not applied yet, then maybe 0013, then maybe 0007 neither.
+    if (res.error?.code === '42703') res = await client.from('settings').select(SELECT_BEFORE_0020).eq('user_id', userId).maybeSingle();
     if (res.error?.code === '42703') res = await client.from('settings').select(SELECT_BEFORE_0013).eq('user_id', userId).maybeSingle();
     if (res.error?.code === '42703') res = await client.from('settings').select(SELECT_BEFORE_0007).eq('user_id', userId).maybeSingle();
     if (res.error) throw new Error(`select settings: ${res.error.message}`);
@@ -173,6 +180,7 @@ export async function loadSettingsOrDefaults(repo: SettingsRepo): Promise<{ sett
       reminderTimes: [],
       skipHolidays: true,
       lastSlot: null,
+      mutedKinds: [],
     };
     return { settings, repo: { get: async () => settings, update: async () => {} } };
   }

@@ -17,7 +17,7 @@ const SUB = { endpoint: 'https://push.example/1', p256dh: 'k', auth: 'a' } as un
 function baseSettings(over: Partial<Settings> = {}): Settings {
   return {
     digestHour: 9, tz: 'Europe/Madrid', lastDigestDate: null, headline: null, headlineDate: null, weeklyDigest: 'lunes', lastWeeklyDate: null,
-    weekHeadline: null, weekHeadlineWeek: null, notifyPush: true, notifyTelegram: true, reminderTimes: ['11:00', '13:30', '15:30'], skipHolidays: true, lastSlot: null,
+    weekHeadline: null, weekHeadlineWeek: null, notifyPush: true, notifyTelegram: true, reminderTimes: ['11:00', '13:30', '15:30'], skipHolidays: true, lastSlot: null, mutedKinds: [],
     ...over,
   };
 }

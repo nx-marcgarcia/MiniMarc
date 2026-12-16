@@ -41,8 +41,8 @@ describe('createSettingsRepo · resumen semanal', () => {
     );
     const s = await createSettingsRepo(client, 'u').get();
     expect(s).toMatchObject({ digestHour: 7, weeklyDigest: 'off', lastWeeklyDate: null });
-    // Tries with everything, without 0013, and finally without 0007.
-    expect(selects).toHaveLength(3);
+    // Tries with everything, without 0020, without 0013, and finally without 0007.
+    expect(selects).toHaveLength(4);
   });
 });
 
@@ -78,6 +78,16 @@ describe('createSettingsRepo · avisos (0013)', () => {
     );
     const s = await createSettingsRepo(client, 'u').get();
     expect(s).toMatchObject({ digestHour: 7, weeklyDigest: 'lunes', reminderTimes: [], notifyTelegram: false, notifyPush: true, lastSlot: null });
+    expect(selects).toHaveLength(3);
+  });
+
+  it('sin 0020 aplicada: lee lo de 0013 y todos los avisos quedan encendidos', async () => {
+    const { client, selects } = fakeClient((cols) =>
+      cols.includes('muted_kinds')
+        ? { data: null, error: { code: '42703', message: 'column settings.muted_kinds does not exist' } }
+        : { data: { ...base, weekly_digest: 'lunes', ...v13 }, error: null },
+    );
+    expect(await createSettingsRepo(client, 'u').get()).toMatchObject({ notifyTelegram: true, lastSlot: '2026-11-17 11:00', mutedKinds: [] });
     expect(selects).toHaveLength(2);
   });
 

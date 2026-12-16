@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { setNotifications } from '@/app/actions/settings';
 import { InsetList, Row, Switch } from '@/components/ui';
 import { settle } from '@/lib/actions/result';
+import { KIND_LABELS, MUTABLE_KINDS } from '@/lib/resurfacing/messages';
 
 export type AvisosSectionProps = {
   notifyPush: boolean;
@@ -12,6 +13,8 @@ export type AvisosSectionProps = {
   reminderTimes: string[];
   /** The bot token and chat id are set on the server; without them Telegram cannot be turned on. */
   telegramConfigured: boolean;
+  /** Kinds of notice turned off (0020). */
+  mutedKinds: string[];
 };
 
 const OFFLINE = 'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.';
@@ -26,6 +29,7 @@ export function AvisosSection(props: AvisosSectionProps) {
   const [telegram, setTelegram] = useState(props.notifyTelegram && props.telegramConfigured);
   const [holidays, setHolidays] = useState(props.skipHolidays);
   const [times, setTimes] = useState(props.reminderTimes);
+  const [muted, setMuted] = useState<string[]>(props.mutedKinds);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -50,6 +54,7 @@ export function AvisosSection(props: AvisosSectionProps) {
   }
 
   return (
+    <>
     <InsetList
       header="Avisos"
       footer={
@@ -121,5 +126,27 @@ export function AvisosSection(props: AvisosSectionProps) {
         }
       />
     </InsetList>
+    <InsetList header="Qué te recuerdo" footer="Lo apagado no sale por Telegram, ni en el navegador, ni en «Para hoy».">
+      {MUTABLE_KINDS.map((k) => (
+        <Row
+          key={k}
+          title={KIND_LABELS[k]}
+          trailing={
+            <Switch
+              label={KIND_LABELS[k]}
+              checked={!muted.includes(k)}
+              disabled={pending}
+              onChange={(on) => {
+                const previous = muted;
+                const next = on ? muted.filter((x) => x !== k) : [...muted, k];
+                setMuted(next);
+                save({ mutedKinds: next }, () => setMuted(previous));
+              }}
+            />
+          }
+        />
+      ))}
+    </InsetList>
+    </>
   );
 }

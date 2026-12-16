@@ -457,3 +457,9 @@ describe('0019_historial.sql', () => {
     }
   });
 });
+
+describe('0020_avisos_tipos.sql', () => {
+  it('añade settings.muted_kinds vacío por defecto', () => {
+    expect(sql('0020_avisos_tipos.sql')).toMatch(/alter table public\.settings\s+add column if not exists muted_kinds text\[\] not null default '\{\}';/);
+  });
+});

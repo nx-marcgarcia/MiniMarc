@@ -14,7 +14,7 @@ beforeEach(() => {
   for (const fn of Object.values(actions)) fn.mockReset().mockResolvedValue(ok(undefined));
 });
 
-const props = { notifyPush: true, notifyTelegram: true, skipHolidays: true, reminderTimes: ['11:00', '13:30', '15:30'], telegramConfigured: true };
+const props = { notifyPush: true, notifyTelegram: true, skipHolidays: true, reminderTimes: ['11:00', '13:30', '15:30'], telegramConfigured: true, mutedKinds: ['libro_pendiente'] };
 
 test('enseña los canales, las tres horas y los festivos', () => {
   renderScreen(<AvisosSection {...props} />);
@@ -88,4 +88,13 @@ test('el resumen semanal ya no ofrece el domingo por la noche', () => {
   const select = screen.getByLabelText('Cuándo llega el resumen semanal') as HTMLSelectElement;
   expect([...select.options].map((o) => o.value)).toEqual(['lunes', 'off']);
   expect(select.value).toBe('lunes');
+});
+
+test('«Qué te recuerdo» enseña lo apagado y guarda al cambiarlo', async () => {
+  const { user } = renderScreen(<AvisosSection {...props} />);
+  expect(screen.getByRole('switch', { name: 'Libro por leer' }).getAttribute('aria-checked')).toBe('false');
+  expect(screen.getByRole('switch', { name: 'Idea olvidada' }).getAttribute('aria-checked')).toBe('true');
+  expect(screen.queryByRole('switch', { name: 'Ahora' })).toBeNull();
+  await user.click(screen.getByRole('switch', { name: 'Idea olvidada' }));
+  expect(actions.setNotifications).toHaveBeenCalledWith({ mutedKinds: ['libro_pendiente', 'idea_olvidada'] });
 });

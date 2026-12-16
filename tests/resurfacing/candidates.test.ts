@@ -242,3 +242,10 @@ describe('avisos por relación', () => {
     expect(find({ items: [sola, deTrabajo], relations: [{ aId: 'sola', bId: 't2' }] }).find((c) => c.itemId === 'sola')?.detail).toMatch(/parada/);
   });
 });
+
+describe('avisos apagados en Ajustes', () => {
+  it('un tipo apagado no se propone; los demás sí', () => {
+    const cs = find({ items: [idea('i1'), tarea('t1', { dueAt: ago(3) })], muted: ['idea_olvidada'] });
+    expect(cs.map((c) => c.kind)).toEqual(['atrasada']);
+  });
+});

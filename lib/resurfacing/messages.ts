@@ -103,3 +103,6 @@ export function parseCallback(data: string): { eventId: string; action: Resurfac
 
 /** For Telegram's HTML parse mode. */
 export const escapeHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The kinds Marc can turn off in Ajustes: everything except a task with an exact time (he set that one himself). */
+export const MUTABLE_KINDS = (Object.keys(KIND_LABELS) as CandidateKind[]).filter((k) => k !== 'con_hora');

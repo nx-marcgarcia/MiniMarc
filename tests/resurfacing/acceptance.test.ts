@@ -31,7 +31,7 @@ function world(start: string) {
   const resurfacing = createResurfacingRepo(backend, { now: clock });
   const state: Settings = {
     digestHour: 9, tz: TZ, lastDigestDate: null, headline: null, headlineDate: null, weeklyDigest: 'off', lastWeeklyDate: null, weekHeadline: null, weekHeadlineWeek: null,
-    notifyPush: false, notifyTelegram: true, reminderTimes: ['11:00', '13:30', '15:30'], skipHolidays: true, lastSlot: null,
+    notifyPush: false, notifyTelegram: true, reminderTimes: ['11:00', '13:30', '15:30'], skipHolidays: true, lastSlot: null, mutedKinds: [],
   };
   const settings: SettingsRepo = { get: async () => ({ ...state }), update: async (p) => void Object.assign(state, p) };
   const telegram: { at: string; html: string }[] = [];
